@@ -1,0 +1,90 @@
+---
+layout: layouts/base.njk
+---
+{% set pages = collections.contentPages %}
+{% set crumbs = pages | breadcrumbs(page.url) %}
+{% set rootUrl = page.url | sectionRoot %}
+{% set sectionPage = pages | findByUrl(rootUrl) %}
+{% set subcats = pages | childrenOf(rootUrl) %}
+
+{% set children = pages | childrenOf(page.url) %}
+{% set siblings = pages | siblingsOf(page.url) %}
+{% set parent = pages | parentOf(page.url) %}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="{{ '/' | absUrl }}">Home</a></li>
+    {% for c in crumbs %}
+    <li>
+      {% if loop.last %}
+        <span aria-current="page">{{ c.title }}</span>
+      {% else %}
+        <a href="{{ c.url | absUrl }}">{{ c.title }}</a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+
+<div class="content-grid">
+  <aside class="section-nav" aria-label="Section navigation">
+    <div class="section-nav-eyebrow">In this section</div>
+    {% if sectionPage %}
+    <a class="section-nav-root {{ 'is-active' if sectionPage.url == page.url }}" href="{{ sectionPage.url | absUrl }}">{{ sectionPage.data.title }}</a>
+    {% endif %}
+    <ul class="section-nav-list">
+      {% for sub in subcats %}
+      {% set arts = pages | childrenOf(sub.url) %}
+      <li>
+        <a class="{{ 'is-active' if sub.url == page.url }}" href="{{ sub.url | absUrl }}">{{ sub.data.title }}</a>
+        {% if arts | length %}
+        <ul>
+          {% for art in arts %}
+          <li><a class="{{ 'is-active' if art.url == page.url }}" href="{{ art.url | absUrl }}">{{ art.data.title }}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <article class="article">
+    <div class="prose">
+      {{ content | safe }}
+    </div>
+
+    <nav class="related" aria-label="Related content">
+      {% if children | length %}
+      <div class="related-group">
+        <h2>Explore in this {{ "section" if rootUrl == page.url else "topic" }}</h2>
+        <ul class="related-list">
+          {% for c in children %}
+          <li>
+            <a href="{{ c.url | absUrl }}">
+              <span class="related-title">{{ c.data.title }}</span>
+              <span class="related-desc">{{ c.data.pageDescription }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if siblings | length %}
+      <div class="related-group">
+        <h2>Related pages</h2>
+        <ul class="related-chips">
+          {% for s in siblings %}
+          <li><a href="{{ s.url | absUrl }}">{{ s.data.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if parent %}
+      <p class="related-up"><a href="{{ parent.url | absUrl }}"><span aria-hidden="true">&larr;</span> Back to {{ parent.data.title }}</a></p>
+      {% endif %}
+    </nav>
+  </article>
+</div>

@@ -1,0 +1,38 @@
+{% from "partials/icons.njk" import navIcon %}
+{% set sections = collections.contentPages | topSections %}
+{% set activeRoot = page.url | sectionRoot %}
+
+<header class="site-header" data-header>
+  <div class="header-inner">
+    <a class="brand" href="{{ '/' | absUrl }}" aria-label="{{ site.name }} — home">
+      <img class="brand-logo" src="/assets/logo.svg" width="40" height="40" alt="" />
+      <span class="brand-text">
+        <span class="brand-name">{{ site.shortName }}</span>
+        <span class="brand-sub">Public Health GIS</span>
+      </span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation" data-nav-toggle>
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+    </button>
+
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <ul>
+        <li>
+          <a href="{{ '/' | absUrl }}" class="nav-link {{ 'is-active' if page.url == '/' }}" {{ 'aria-current="page"' if page.url == "/" }}>
+            {{ navIcon("home") }}<span>Home</span>
+          </a>
+        </li>
+        {% for s in sections %}
+        <li>
+          <a href="{{ s.url | absUrl }}" class="nav-link {{ 'is-active' if s.url == activeRoot }}" {{ 'aria-current="page"' if s.url == activeRoot }}>
+            {{ navIcon(s.fileSlug) }}<span>{{ site.navLabels[s.fileSlug] or s.data.title }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>

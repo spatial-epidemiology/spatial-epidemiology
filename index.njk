@@ -1,0 +1,85 @@
+---
+layout: layouts/base.njk
+---
+{% from "partials/icons.njk" import ctaIcon, navIcon %}
+{% set sections = collections.contentPages | topSections %}
+{% set featured = collections.contentPages | leafArticles %}
+
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Spatial Epidemiology &amp; Public Health GIS Automation</p>
+
+    <div class="hero-logo-row">
+      <img class="hero-logo" src="/assets/logo.svg" width="160" height="160" alt="{{ site.name }} logo" />
+    </div>
+
+    <h1 class="hero-title">Production-grade spatial epidemiology, <span class="accent">engineered for public health</span></h1>
+
+    <div class="hero-copy">
+      <p>{{ site.description }} Built for public health analysts, epidemiologists, Python GIS developers, and government technology teams who need analytics that are reproducible, auditable, and defensible.</p>
+      <p>Every guide here treats geospatial work as an engineering discipline: deterministic data pipelines, explicit coordinate reference systems, privacy-preserving aggregation, and compliance-by-design. The focus spans disease clustering and spatial statistical modeling, spatial regression, healthcare access and network analysis, and privacy-preserving spatial analytics — geomasking, spatial k-anonymity, dasymetric suppression, and differential privacy.</p>
+      <p>Start with the fundamentals and spatial weights, dive into hotspot detection, cluster statistics and geographically weighted regression, automate healthcare access and equity analysis, or harden case-level data with privacy-preserving release methods — each section pairs the underlying theory with copy-ready, validated Python.</p>
+    </div>
+
+    <div class="hero-cta" role="list">
+      {% for s in sections %}
+      <a class="cta-button" href="{{ s.url | absUrl }}" role="listitem">
+        <span class="cta-icon">{{ ctaIcon(s.fileSlug) }}</span>
+        <span class="cta-text">
+          <span class="cta-label">{{ site.navLabels[s.fileSlug] or s.data.title }}</span>
+          <span class="cta-sub">{{ s.data.title }}</span>
+        </span>
+        <span class="cta-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sections" aria-labelledby="explore-heading">
+  <div class="section-wrap">
+    <h2 id="explore-heading" class="block-heading">Explore the field guides</h2>
+    <p class="block-intro">Four connected tracks take you from data standards and spatial weights, through statistical modeling and regression, to operational healthcare access pipelines and privacy-preserving data release.</p>
+
+    <div class="card-grid">
+      {% for s in sections %}
+      {% set subs = collections.contentPages | childrenOf(s.url) %}
+      <article class="section-card">
+        <a class="section-card-head" href="{{ s.url | absUrl }}">
+          <span class="section-card-icon">{{ navIcon(s.fileSlug) }}</span>
+          <h3>{{ s.data.title }}</h3>
+        </a>
+        <p class="section-card-desc">{{ s.data.pageDescription }}</p>
+        <ul class="section-card-list">
+          {% for sub in subs %}
+          <li><a href="{{ sub.url | absUrl }}">{{ sub.data.title }}</a></li>
+          {% endfor %}
+        </ul>
+        <a class="section-card-cta" href="{{ s.url | absUrl }}">Open section <span aria-hidden="true">&rarr;</span></a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if featured | length %}
+<section class="featured" aria-labelledby="featured-heading">
+  <div class="section-wrap">
+    <h2 id="featured-heading" class="block-heading">Start here: hands-on deep dives</h2>
+    <p class="block-intro">Copy-ready, validated walkthroughs — the fastest way into each pipeline stage.</p>
+
+    <ul class="featured-grid">
+      {% for a in featured %}
+      {% set sectionSlug = (a.url | sectionRoot) | replace("/", "") %}
+      <li class="featured-item">
+        <a href="{{ a.url | absUrl }}">
+          <span class="featured-kicker">{{ site.navLabels[sectionSlug] or sectionSlug }}</span>
+          <span class="featured-title">{{ a.data.title }}</span>
+          <span class="featured-desc">{{ a.data.pageDescription }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}

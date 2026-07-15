@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="{{ site.lang }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {% set isHome = page.url == "/" %}
+    {% set baseTitle = pageTitle if pageTitle else title %}
+    {% set brandedTitle = baseTitle + " · " + site.shortName %}
+    {% set metaTitle = site.name if isHome else (brandedTitle if (brandedTitle | length) <= 60 else baseTitle) %}
+    {% set metaDesc = pageDescription if pageDescription else site.description %}
+    {% set canonical = site.url + page.url %}
+
+    <title>{{ metaTitle }}</title>
+    <meta name="description" content="{{ metaDesc }}" />
+    <link rel="canonical" href="{{ canonical }}" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="{{ site.themeColor }}" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="{{ 'website' if isHome else 'article' }}" />
+    <meta property="og:site_name" content="{{ site.name }}" />
+    <meta property="og:title" content="{{ metaTitle }}" />
+    <meta property="og:description" content="{{ metaDesc }}" />
+    <meta property="og:url" content="{{ canonical }}" />
+    <meta property="og:locale" content="{{ site.locale }}" />
+    <meta property="og:image" content="{{ site.url }}/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{ site.name }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ metaTitle }}" />
+    <meta name="twitter:description" content="{{ metaDesc }}" />
+    <meta name="twitter:image" content="{{ site.url }}/assets/og-image.png" />
+
+    <!-- Icons & PWA -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="{{ site.shortName }}" />
+
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    {% if hasMath %}<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css" />{% endif %}
+
+    {% if isHome %}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": {{ site.name | dump | safe }},
+        "url": {{ site.url | dump | safe }},
+        "description": {{ site.description | dump | safe }},
+        "inLanguage": {{ site.lang | dump | safe }}
+      }
+    </script>
+    {% elif not isUtility %}
+    {% set crumbs = collections.contentPages | breadcrumbs(page.url) %}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": {{ title | dump | safe }},
+        "description": {{ metaDesc | dump | safe }},
+        "url": {{ canonical | dump | safe }},
+        "mainEntityOfPage": {{ canonical | dump | safe }},
+        "image": {{ (site.url + "/assets/og-image.png") | dump | safe }},
+        "inLanguage": {{ site.lang | dump | safe }},
+        "isPartOf": { "@type": "WebSite", "name": {{ site.name | dump | safe }}, "url": {{ site.url | dump | safe }} },
+        "publisher": { "@type": "Organization", "name": {{ site.name | dump | safe }} }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ site.url | dump | safe }} }
+          {%- for c in crumbs -%}
+          ,{ "@type": "ListItem", "position": {{ loop.index + 1 }}, "name": {{ c.title | dump | safe }}, "item": {{ (site.url + c.url) | dump | safe }} }
+          {%- endfor -%}
+        ]
+      }
+    </script>
+    {% endif %}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {% include "partials/header.njk" %}
+    <main id="main" class="{{ 'is-home' if isHome else 'is-content' }}">
+      {{ content | safe }}
+    </main>
+    {% include "partials/footer.njk" %}
+    <script src="/assets/js/main.js" defer></script>
+  </body>
+</html>

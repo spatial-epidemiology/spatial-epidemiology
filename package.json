@@ -1,0 +1,28 @@
+{
+  "name": "spatial-epidemiology-org",
+  "version": "1.0.0",
+  "description": "Spatial Epidemiology & Public Health GIS Automation — practitioner resource built with Eleventy.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "clean": "rm -rf _site",
+    "icons": "node scripts/gen-icons.mjs",
+    "qa": "node scripts/qa-codeblocks.mjs",
+    "build": "npm run icons && npm run qa && eleventy",
+    "dev": "npm run icons && eleventy --serve --quiet",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.0.0",
+    "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.0",
+    "@traptitech/markdown-it-katex": "^3.6.0",
+    "katex": "^0.16.11",
+    "luxon": "^3.5.0",
+    "markdown-it-anchor": "^9.2.0",
+    "markdown-it-task-lists": "^2.1.1",
+    "mermaid": "^11.4.0",
+    "png-to-ico": "^2.1.8",
+    "sharp": "^0.33.5"
+  }
+}
