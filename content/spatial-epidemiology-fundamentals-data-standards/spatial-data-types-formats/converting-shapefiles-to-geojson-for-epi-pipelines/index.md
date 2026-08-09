@@ -84,6 +84,7 @@ A defensible converter therefore applies each safeguard in a fixed, auditable or
 <svg viewBox="0 0 938 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six-stage shapefile to GeoJSON conversion pipeline" style="width:100%;max-width:938px;display:block;margin:1.5rem auto">
   <title>Shapefile to GeoJSON Conversion Pipeline</title>
   <desc>Six stages connected left to right: Read legacy shapefile (.shp / .prj), Verify datum and align CRS to EPSG:4326, Validate and repair geometry (make_valid), Truncate coordinates to 6 decimals, Sanitize attributes (drop PHI, snake_case), and Serialize compliant GeoJSON.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -126,6 +127,7 @@ The stage order is load-bearing: CRS alignment must precede precision truncation
 <svg viewBox="0 0 940 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Why the conversion order is fixed: aligning CRS and repairing geometry must both happen before coordinate truncation" style="width:100%;max-width:940px;display:block;margin:1.5rem auto">
   <title>Why the Conversion Order Cannot Be Swapped</title>
   <desc>Two ordering rules shown as correct-versus-broken pairs. Rule one: aligning CRS to EPSG:4326 before truncating coordinates keeps precision expressed in degrees, whereas truncating projected meters first then reprojecting snaps vertices off their true position. Rule two: repairing geometry before truncating keeps rings valid, whereas truncating an unrepaired ring lets rounding re-introduce a self-intersection.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="ord-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -332,6 +334,43 @@ assert gdf["geoid"].is_unique, "Duplicate GEOIDs survived dissolve — inspect i
 ```
 
 A fourth quieter case: date fields. Shapefiles store dates as strings or integers; convert them to ISO 8601 before serialization so temporal joins in downstream syndromic feeds stay consistent.
+
+The round trip is where the losses become visible, and they are not symmetric: converting back
+does not restore what the first hop discarded.
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A shapefile converted to GeoJSON and back, listing what each hop discards" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Round Trip Is Not Lossless in Either Direction</title>
+  <desc>Three boxes in a row: the original shapefile, the GeoJSON produced from it, and a shapefile regenerated from that GeoJSON. The first hop discards the .prj coordinate reference in favour of CRS84, coerces date fields to strings, and normalises multipart geometry. The second hop truncates field names to ten characters, drops records with null geometry, and re-guesses attribute types from their values. Geometry coordinates survive both hops; almost nothing else does.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <defs>
+    <marker id="rt-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">What survives a shapefile round trip</text>
+  <text x="350" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">geometry coordinates survive both hops &#8212; the metadata that made them interpretable does not</text>
+  <rect x="30" y="90" width="170" height="90" rx="8" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+  <text x="115" y="122" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">counties.shp</text>
+  <text x="115" y="142" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">.prj + .dbf types</text>
+  <text x="115" y="158" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">multipart, nulls</text>
+  <rect x="265" y="90" width="170" height="90" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.8" opacity="0.7"/>
+  <text x="350" y="122" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">counties.geojson</text>
+  <text x="350" y="142" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">CRS84 by definition</text>
+  <text x="350" y="158" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">JSON scalar types only</text>
+  <rect x="500" y="90" width="170" height="90" rx="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.55"/>
+  <text x="585" y="122" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">counties_rt.shp</text>
+  <text x="585" y="142" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">not the file you started</text>
+  <text x="585" y="158" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">with, despite the name</text>
+  <line x1="200" y1="135" x2="263" y2="135" stroke="currentColor" stroke-width="1.5" opacity="0.55" marker-end="url(#rt-arr)"/>
+  <line x1="435" y1="135" x2="498" y2="135" stroke="currentColor" stroke-width="1.5" opacity="0.55" marker-end="url(#rt-arr)"/>
+  <text x="232" y="212" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">&#8722; .prj &#8594; CRS84</text>
+  <text x="232" y="228" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">&#8722; dates &#8594; strings</text>
+  <text x="232" y="244" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">&#8722; multipart normalised</text>
+  <text x="467" y="212" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">&#8722; names cut to 10 chars</text>
+  <text x="467" y="228" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">&#8722; null geometry dropped</text>
+  <text x="467" y="244" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">&#8722; types re-guessed</text>
+  <text x="350" y="278" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.7">Convert once, in one direction, and keep the original &#8212; a round trip is a rewrite, not a copy</text>
+</svg>
 
 ## Compliance Notes
 

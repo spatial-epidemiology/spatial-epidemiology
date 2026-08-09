@@ -17,6 +17,7 @@ Two model families answer two different substantive questions, and confusing the
 <svg viewBox="0 0 720 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lagrange Multiplier decision tree for selecting between OLS, spatial lag, and spatial error models" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>LM-Based Model-Selection Decision Tree</title>
   <desc>A top-down decision tree. Start by fitting OLS with Lagrange Multiplier diagnostics. First decision: is any LM test significant? If no, keep OLS. If yes, second decision: are both the LM-lag and LM-error tests significant? If only one is significant, fit that single indicated model, the spatial lag if LM-lag is significant or the spatial error if LM-error is significant. If both are significant, third decision: use the robust LM tests — if robust LM-lag exceeds robust LM-error, fit the spatial lag (SAR) model y equals rho W y plus X beta plus epsilon; otherwise fit the spatial error (SEM) model where the disturbance u equals lambda W u plus epsilon.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="lm-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -213,6 +214,56 @@ Three implementation choices in that code are deliberate and defensible. First, 
 
 For maximum-likelihood estimation of the lag model when you need the log-likelihood for an AIC comparison, swap `GM_Lag` for `ML_Lag` (also in `spreg`); the GMM estimators above are faster and robust to non-normal errors, while ML gives you the likelihood-based fit statistics the comparison guide uses.
 
+The choice between the two models is not a statistical preference. It is a claim about what is
+physically moving between places, and the two claims are incompatible:
+
+<svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels contrasting the spatial lag mechanism, where outcomes influence neighbouring outcomes, with the spatial error mechanism, where an unmeasured smooth covariate correlates the disturbances" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>What Each Model Claims Is Travelling</title>
+  <desc>Two panels. In the lag panel, three tract outcomes are linked by arrows running in both directions between them: the outcome in one tract genuinely raises the outcome in its neighbour, as with a transmissible infection or a shared clinic. In the error panel, the three tracts' disturbance terms sit on top of a shaded band representing an unmeasured covariate that varies smoothly across space; the tracts are not influencing each other at all, they are responding to the same missing variable.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <defs>
+    <marker id="sl-arr" markerWidth="8" markerHeight="8" refX="6.5" refY="3.2" orient="auto">
+      <path d="M0,0 L0,6.4 L8,3.2 z" fill="currentColor" opacity="0.65"/>
+    </marker>
+  </defs>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Two mechanisms that produce the same residual map</text>
+  <rect x="24" y="52" width="312" height="212" rx="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.4"/>
+  <rect x="364" y="52" width="312" height="212" rx="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.4"/>
+  <text x="180" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Spatial lag &#8212; the outcome spills</text>
+  <text x="520" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Spatial error &#8212; something is missing</text>
+  <rect x="48" y="120" width="72" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <text x="84" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">y&#8321;</text>
+  <rect x="144" y="120" width="72" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <text x="180" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">y&#8322;</text>
+  <rect x="240" y="120" width="72" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <text x="276" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">y&#8323;</text>
+  <path d="M120,134 L142,134" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
+  <path d="M144,158 L122,158" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
+  <path d="M216,134 L238,134" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
+  <path d="M240,158 L218,158" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
+  <text x="180" y="200" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">y = &#961;Wy + X&#946; + &#949;</text>
+  <text x="180" y="222" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">transmissible spread, shared clinics,</text>
+  <text x="180" y="236" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">commuting, referral networks</text>
+  <text x="180" y="254" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.8">an intervention in one tract moves its neighbours</text>
+  <rect x="388" y="104" width="264" height="26" rx="4" fill="currentColor" fill-opacity="0.16" stroke="none"/>
+  <text x="520" y="121" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">unmeasured covariate, smooth over space</text>
+  <rect x="388" y="140" width="72" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"/>
+  <text x="424" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">&#949;&#8321;</text>
+  <rect x="484" y="140" width="72" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"/>
+  <text x="520" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">&#949;&#8322;</text>
+  <rect x="580" y="140" width="72" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"/>
+  <text x="616" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">&#949;&#8323;</text>
+  <line x1="424" y1="140" x2="424" y2="130" stroke="currentColor" stroke-width="1.3" opacity="0.55" stroke-dasharray="3 2"/>
+  <line x1="520" y1="140" x2="520" y2="130" stroke="currentColor" stroke-width="1.3" opacity="0.55" stroke-dasharray="3 2"/>
+  <line x1="616" y1="140" x2="616" y2="130" stroke="currentColor" stroke-width="1.3" opacity="0.55" stroke-dasharray="3 2"/>
+  <text x="520" y="208" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">y = X&#946; + u,  u = &#955;Wu + &#949;</text>
+  <text x="520" y="228" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">climate, soil, a regional programme,</text>
+  <text x="520" y="242" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">an ascertainment gradient</text>
+  <text x="520" y="258" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.8">an intervention in one tract moves only that tract</text>
+  <text x="350" y="292" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">The last line of each panel is the difference that reaches a policy decision</text>
+  <text x="350" y="310" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">which is why the choice cannot be left to whichever model fits marginally better</text>
+</svg>
+
 ## Parameter Selection & Tuning
 
 The parameters that move the results are not hyperparameters in the machine-learning sense; they are modelling decisions that each need a written justification.
@@ -229,6 +280,36 @@ The parameters that move the results are not hyperparameters in the machine-lear
 - **Heteroskedasticity.** Population-weighted rates have variance that scales inversely with the denominator. Standard SEM inference assumes homoskedastic $\varepsilon$; use `GM_Error_Het` to get a heteroskedasticity-consistent $\lambda$ and standard errors, or the reported significance is unreliable.
 - **Both robust tests significant.** When $\text{RLM}_{\rho}$ and $\text{RLM}_{\lambda}$ both reject, the process is likely higher-order; a combined SARAR (lag + error) model or a re-examination of the omitted-covariate set is warranted rather than forcing a single term.
 - **Residual autocorrelation that survives the fit.** After fitting a lag model, re-test the residuals; a lag term that leaves significant residual Moran's I means the spillover specification did not capture the process and an error component may still be needed.
+
+That difference becomes arithmetic the moment a coefficient is interpreted. Under a lag model the
+number the regression prints is not the effect of the covariate:
+
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decomposition of a spatial lag coefficient into direct, indirect and total effects against the naive ordinary least squares reading" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>Direct, Indirect and Total Effects Under a Lag Model</title>
+  <desc>Three horizontal bars decomposing the impact of a covariate in a spatial lag model with rho equal to 0.42. The direct effect is 0.42, slightly larger than the fitted beta because a change feeds back through the neighbour graph and returns. The indirect, or spillover, effect is 0.31. The total effect is 0.73. A dashed line marks 0.40, the coefficient an ordinary least squares model would have reported and the number an analyst would wrongly quote as the effect.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">&#961; = 0.42: the fitted &#946; is not the effect of the covariate</text>
+  <text x="360" y="52" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">&#946; as OLS would report it = 0.40</text>
+  <line x1="360" y1="60" x2="360" y2="236" stroke="currentColor" stroke-width="1.4" opacity="0.55" stroke-dasharray="5 4"/>
+  <rect x="120" y="82" width="252" height="30" rx="4" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="16" y="102" font-size="10.5" font-weight="700" fill="currentColor">Direct</text>
+  <text x="384" y="102" font-size="10" font-weight="700" fill="currentColor">0.42</text>
+  <rect x="120" y="132" width="186" height="30" rx="4" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.1" opacity="0.7"/>
+  <text x="16" y="152" font-size="10.5" font-weight="700" fill="currentColor">Indirect</text>
+  <text x="318" y="152" font-size="10" font-weight="700" fill="currentColor">0.31</text>
+  <rect x="120" y="182" width="438" height="30" rx="4" fill="currentColor" fill-opacity="0.42" stroke="currentColor" stroke-width="1.3" opacity="0.85"/>
+  <text x="16" y="202" font-size="10.5" font-weight="700" fill="currentColor">Total</text>
+  <text x="570" y="202" font-size="10" font-weight="700" fill="currentColor">0.73</text>
+  <line x1="120" y1="236" x2="620" y2="236" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="120" y1="236" x2="120" y2="76" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="120" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="240" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0.2</text>
+  <text x="360" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0.4</text>
+  <text x="480" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0.6</text>
+  <text x="600" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0.8</text>
+  <text x="330" y="276" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Quoting 0.40 understates the policy-relevant total by nearly half</text>
+  <text x="330" y="292" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">report all three, or the spillover the model was fitted to capture never reaches the reader</text>
+</svg>
 
 ## Compliance & Audit Controls
 

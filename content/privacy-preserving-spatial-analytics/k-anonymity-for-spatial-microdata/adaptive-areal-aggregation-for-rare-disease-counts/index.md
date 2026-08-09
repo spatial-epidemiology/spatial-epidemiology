@@ -24,9 +24,10 @@ The joint nature of the constraint is what makes rare-disease aggregation distin
 
 The tool for this is region-growing — the same family as the Max-P regionalization problem, which partitions areal units into the largest number of contiguous regions each satisfying a floor constraint. A full Max-P solve is combinatorial; in production a greedy contiguity merge driven by [spatial weights matrix construction](https://www.spatial-epidemiology.org/spatial-epidemiology-fundamentals-data-standards/spatial-weights-matrix-construction/) gives a deterministic, auditable approximation that clears both floors while keeping regions connected. It pairs naturally with [dasymetric population suppression](https://www.spatial-epidemiology.org/privacy-preserving-spatial-analytics/dasymetric-population-suppression/): suppression removes cells that cannot be published, and adaptive aggregation grows what remains into publishable regions.
 
-<svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three stages of region growing where a sub-threshold seed absorbs contiguous neighbors until it meets both the minimum case count and minimum population" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
+<svg viewBox="0 0 720 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three stages of region growing where a sub-threshold seed absorbs contiguous neighbors until it meets both the minimum case count and minimum population" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>Region Growing to a Joint Threshold</title>
   <desc>Three stages left to right. Stage one is a single tract with one case and 380 residents, below threshold. Stage two adds one contiguous neighbor, reaching three cases and 1,200 residents, still below threshold. Stage three has grown to a two-by-two block of four contiguous tracts totaling five cases and 5,400 residents, which meets both the minimum case count of five and the minimum population, so growth stops.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="aa-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -57,7 +58,37 @@ The tool for this is region-growing — the same family as the Max-P regionaliza
   <text x="518" y="119" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">1</text>
   <text x="496" y="162" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">cases 5 &#183; pop 5,400</text>
   <text x="496" y="177" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">meets min_cases &amp; min_pop</text>
-  <text x="360" y="270" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.65">Growth absorbs contiguous neighbors deterministically, then stops the moment both floors are met</text>
+  <text x="360" y="205" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.65">Growth absorbs contiguous neighbors deterministically, then stops the moment both floors are met</text>
+</svg>
+
+Two floors have to be cleared at once, and a region that clears one can sit far below the other,
+which is why growth stops on the later of the two rather than the first:
+
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Case count and population rising as neighbours are absorbed, showing that the two thresholds are met at different steps" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>The Two Floors Are Not Cleared at the Same Step</title>
+  <desc>Two rising step curves as a region absorbs neighbours one at a time. The population floor of five thousand is met at step three. The case-count floor of five is not met until step five, because the absorbed tracts have low incidence. Growth must therefore continue to step five, and a rule that stopped at the population floor would have released a region with only three cases in it.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Stop on the later floor, not the first one you happen to clear</text>
+  <line x1="80" y1="236" x2="80" y2="54" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="80" y1="236" x2="620" y2="236" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="80" y1="140" x2="612" y2="140" stroke="currentColor" stroke-width="1.4" opacity="0.55" stroke-dasharray="6 4"/>
+  <text x="90" y="133" font-size="9" font-weight="700" fill="currentColor" opacity="0.85">population floor 5,000</text>
+  <line x1="80" y1="96" x2="612" y2="96" stroke="currentColor" stroke-width="1.4" opacity="0.55" stroke-dasharray="2 3"/>
+  <text x="90" y="89" font-size="9" font-weight="700" fill="currentColor" opacity="0.85">case floor 5</text>
+  <path d="M110,222 L170,222 L170,196 L230,196 L230,158 L290,158 L290,120 L350,120 L350,108 L410,108 L410,88 L470,88 L470,76 L530,76" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <path d="M110,230 L170,230 L170,224 L230,224 L230,216 L290,216 L290,200 L350,200 L350,166 L410,166 L410,92 L470,92 L470,80 L530,80" fill="none" stroke="currentColor" stroke-width="1.9" opacity="0.6" stroke-dasharray="7 4"/>
+  <text x="546" y="72" font-size="9.5" font-weight="700" fill="currentColor">population</text>
+  <text x="546" y="90" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.75">cases</text>
+  <circle cx="290" cy="120" r="5" fill="currentColor" opacity="0.9"/>
+  <text x="290" y="112" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">pop OK</text>
+  <circle cx="410" cy="92" r="5" fill="currentColor" opacity="0.9"/>
+  <text x="410" y="66" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">both OK &#8212; stop here</text>
+  <text x="110" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">seed</text>
+  <text x="230" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">+2</text>
+  <text x="350" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">+4</text>
+  <text x="470" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">+6</text>
+  <text x="330" y="276" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">neighbours absorbed</text>
+  <text x="330" y="294" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">A rare disease clears the population floor long before the case floor &#8212; that gap is the whole method</text>
 </svg>
 
 ## Prerequisites
@@ -195,6 +226,39 @@ A legitimate exception is genuine archipelago geography, where a single administ
 **3. Deterministic ordering holds.** Re-run the growth on the same input and the `region` mapping must be identical. Because seeds are processed in ascending `geoid` order and ties break on the identifier, two runs — or two analysts — produce byte-identical labels. Sorting the input on `geoid` before anything else is what guarantees this; skip it and the Queen graph's neighbor order can drift and quietly change which weak neighbor gets absorbed first.
 
 A subtler failure mode is threshold interaction: setting `min_cases` high relative to disease rarity forces enormous regions that swallow whole counties, erasing spatial signal. If the regionalization collapses to a handful of giant regions, the thresholds are fighting the data — revisit whether the case-count floor is proportionate to the condition's incidence before accepting a map that says almost nothing.
+
+Region growing terminates in one of three states, and only one of them is a clean release, so all
+three have to be represented in the output rather than silently collapsed:
+
+<svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three possible terminal states of region growing and the output each one must produce" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Three Ways Region Growing Can End</title>
+  <desc>Three terminal states. Success: both floors are met and the composite region is released with its component identifiers and its achieved counts. Exhausted: the region has absorbed every contiguous neighbour available and still falls short, so it must be suppressed and reported as suppressed rather than dropped. Over-grown: both floors are met only after the region has crossed a jurisdictional boundary or exceeded the maximum permitted extent, which invalidates the unit for reporting even though the counts are adequate.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Three terminal states, three different records</text>
+  <rect x="20" y="54" width="206" height="164" rx="8" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.7" opacity="0.75"/>
+  <text x="123" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Success</text>
+  <text x="123" y="104" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">both floors met</text>
+  <text x="123" y="124" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">release the composite with</text>
+  <text x="123" y="138" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">component GEOIDs and</text>
+  <text x="123" y="152" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">achieved counts attached</text>
+  <text x="123" y="180" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">status = released</text>
+  <rect x="246" y="54" width="206" height="164" rx="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.7"/>
+  <text x="349" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Exhausted</text>
+  <text x="349" y="104" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">no neighbours left</text>
+  <text x="349" y="124" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">suppress, and record that</text>
+  <text x="349" y="138" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">it was suppressed &#8212; a row</text>
+  <text x="349" y="152" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">that is absent is unauditable</text>
+  <text x="349" y="180" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">status = suppressed</text>
+  <rect x="472" y="54" width="206" height="164" rx="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.7"/>
+  <text x="575" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Over-grown</text>
+  <text x="575" y="104" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">floors met, extent invalid</text>
+  <text x="575" y="124" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">crossed a jurisdiction or</text>
+  <text x="575" y="138" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">exceeded max extent &#8212; the</text>
+  <text x="575" y="152" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">counts are fine, the unit is not</text>
+  <text x="575" y="180" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">status = rejected</text>
+  <text x="350" y="248" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Every input unit must appear in the output under exactly one of these three statuses</text>
+  <text x="350" y="268" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">the row count reconciling to the input is the control that catches a silently dropped region</text>
+</svg>
 
 ## Compliance Notes
 

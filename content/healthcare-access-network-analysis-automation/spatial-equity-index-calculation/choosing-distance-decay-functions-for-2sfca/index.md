@@ -28,13 +28,14 @@ The three decay families weight travel cost very differently across the catchmen
 <svg viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Distance-decay weight curves versus travel time for three function families: a piecewise step, a Gaussian, and a gravity power-law, all falling from a weight of one at zero travel time toward zero at the catchment threshold" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>Distance-Decay Weight Curves by Function Family</title>
   <desc>A line chart. The horizontal axis is travel time from zero to the catchment threshold d-zero; the vertical axis is the decay weight W from zero to one. Three curves start near weight one at zero travel time. The piecewise step holds near one then drops in stages to zero at the threshold. The Gaussian falls slowly at first then steeply through the middle distances. The gravity power-law drops sharply near the origin then keeps a long thin tail toward the threshold. The three curves cross, showing they rank mid-distance facilities differently.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="dd-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
     </marker>
   </defs>
   <!-- axes -->
-  <line x1="70" y1="40" x2="70" y2="272" stroke="currentColor" stroke-width="1.5" opacity="0.6" marker-end="url(#dd-arr)"/>
+  <line x1="70" y1="272" x2="70" y2="40" stroke="currentColor" stroke-width="1.5" opacity="0.6" marker-end="url(#dd-arr)"/>
   <line x1="70" y1="272" x2="660" y2="272" stroke="currentColor" stroke-width="1.5" opacity="0.6" marker-end="url(#dd-arr)"/>
   <text x="34" y="58" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">W=1</text>
   <text x="40" y="270" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">W=0</text>
@@ -53,6 +54,37 @@ The three decay families weight travel cost very differently across the catchmen
   <path d="M70,58 C96,120 120,180 170,214 C240,258 360,266 500,269 C560,270 610,271 640,271" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 4" opacity="0.7"/>
   <text x="196" y="200" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">gravity</text>
   <text x="360" y="326" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.65">The families weight mid-distance facilities differently, so the underserved ranking can depend on which is chosen</text>
+</svg>
+
+The choice is invisible in the final map and decisive in the ranking, because the three families
+disagree most in exactly the middle distances where most of the population sits:
+
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Share of the population living at each travel time, overlaid with the range of decay weights the three function families assign there" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>The Functions Disagree Where the People Are</title>
+  <desc>A histogram of the share of the study population living at each travel time from its nearest clinic, peaking between ten and twenty minutes. Overlaid is a shaded band showing the spread between the highest and lowest decay weight the three function families assign at each travel time. The band is widest between eight and twenty-two minutes, which is exactly where the population histogram is tallest, so the choice of function has its largest effect on the largest group.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The functions disagree most where most people live</text>
+  <line x1="70" y1="234" x2="70" y2="52" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="70" y1="234" x2="626" y2="234" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <rect x="88" y="206" width="42" height="28" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <rect x="134" y="166" width="42" height="68" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <rect x="180" y="112" width="42" height="122" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <rect x="226" y="90" width="42" height="144" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <rect x="272" y="104" width="42" height="130" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <rect x="318" y="140" width="42" height="94" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <rect x="364" y="178" width="42" height="56" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <rect x="410" y="202" width="42" height="32" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <rect x="456" y="216" width="42" height="18" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <rect x="502" y="224" width="42" height="10" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <rect x="548" y="228" width="42" height="6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+  <path d="M88,70 L134,72 L180,66 L226,62 L272,64 L318,72 L364,86 L410,104 L456,124 L502,146 L548,164 L590,176 L590,196 L548,190 L502,180 L456,168 L410,156 L364,142 L318,124 L272,102 L226,94 L180,96 L134,102 L88,98 Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.3" opacity="0.75"/>
+  <text x="250" y="52" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">spread between the three decay functions</text>
+  <text x="88" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">5</text>
+  <text x="226" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">15</text>
+  <text x="364" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">25</text>
+  <text x="502" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">35</text>
+  <text x="330" y="270" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">travel time to nearest clinic (min) &#183; bars = share of population</text>
+  <text x="330" y="292" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">A function chosen for mathematical convenience is a policy applied to two thirds of the county</text>
 </svg>
 
 ## Prerequisites
@@ -178,6 +210,39 @@ d = np.array([0.0, 0.5, 15.0, 29.9, 30.0, 30.1])
 assert np.all(np.isfinite(gravity_decay(d, d0=30, gamma=1.5))), "gravity must not diverge at d=0"
 assert gaussian_decay(np.array([30.1]), d0=30, beta=8)[0] == 0.0, "weight must vanish beyond d0"
 ```
+
+Because the choice is consequential, treat it the way any other parameter with this much leverage is
+treated: fix it in advance, and show the reader what the alternatives would have done.
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rank changes among ten tracts when the decay function is switched, showing several tracts crossing the funding cutoff" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>How Far Tracts Move When Only the Decay Function Changes</title>
+  <desc>A slope chart connecting the accessibility rank of ten tracts under a Gaussian decay on the left to their rank under a gravity power-law decay on the right. Most tracts shift by one or two places, but three cross the dashed line marking the cutoff for a shortage designation: two enter it and one leaves. Nothing about the population, the clinics or the road network changed between the two columns.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Three tracts cross the designation cutoff because the function changed</text>
+  <text x="180" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Gaussian decay</text>
+  <text x="520" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">gravity power-law</text>
+  <line x1="120" y1="238" x2="580" y2="238" stroke="currentColor" stroke-width="1.4" opacity="0.6" stroke-dasharray="6 4"/>
+  <text x="590" y="242" font-size="9" font-weight="700" fill="currentColor" opacity="0.85">cutoff</text>
+  <line x1="180" y1="76" x2="520" y2="94" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+  <line x1="180" y1="94" x2="520" y2="76" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+  <line x1="180" y1="112" x2="520" y2="130" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+  <line x1="180" y1="130" x2="520" y2="112" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+  <line x1="180" y1="148" x2="520" y2="166" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+  <line x1="180" y1="166" x2="520" y2="148" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+  <line x1="180" y1="184" x2="520" y2="220" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+  <line x1="180" y1="202" x2="520" y2="256" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <line x1="180" y1="220" x2="520" y2="184" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <line x1="180" y1="256" x2="520" y2="202" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <circle cx="180" cy="76" r="4" fill="currentColor" opacity="0.7"/><circle cx="180" cy="94" r="4" fill="currentColor" opacity="0.7"/><circle cx="180" cy="112" r="4" fill="currentColor" opacity="0.7"/><circle cx="180" cy="130" r="4" fill="currentColor" opacity="0.7"/><circle cx="180" cy="148" r="4" fill="currentColor" opacity="0.7"/><circle cx="180" cy="166" r="4" fill="currentColor" opacity="0.7"/><circle cx="180" cy="184" r="4" fill="currentColor" opacity="0.7"/><circle cx="180" cy="202" r="5" fill="currentColor" opacity="1"/><circle cx="180" cy="220" r="5" fill="currentColor" opacity="1"/><circle cx="180" cy="256" r="5" fill="currentColor" opacity="1"/>
+  <circle cx="520" cy="76" r="4" fill="currentColor" opacity="0.7"/><circle cx="520" cy="94" r="4" fill="currentColor" opacity="0.7"/><circle cx="520" cy="112" r="4" fill="currentColor" opacity="0.7"/><circle cx="520" cy="130" r="4" fill="currentColor" opacity="0.7"/><circle cx="520" cy="148" r="4" fill="currentColor" opacity="0.7"/><circle cx="520" cy="166" r="4" fill="currentColor" opacity="0.7"/><circle cx="520" cy="184" r="5" fill="currentColor" opacity="1"/><circle cx="520" cy="202" r="5" fill="currentColor" opacity="1"/><circle cx="520" cy="220" r="4" fill="currentColor" opacity="0.7"/><circle cx="520" cy="256" r="5" fill="currentColor" opacity="1"/>
+  <text x="166" y="206" text-anchor="end" font-size="9" fill="currentColor" opacity="0.8">tract 118</text>
+  <text x="166" y="224" text-anchor="end" font-size="9" fill="currentColor" opacity="0.8">tract 204</text>
+  <text x="166" y="260" text-anchor="end" font-size="9" fill="currentColor" opacity="0.8">tract 331</text>
+  <text x="534" y="188" font-size="9" fill="currentColor" opacity="0.8">now above cutoff</text>
+  <text x="534" y="206" font-size="9" fill="currentColor" opacity="0.8">now above cutoff</text>
+  <text x="534" y="260" font-size="9" fill="currentColor" opacity="0.8">now below cutoff</text>
+  <text x="350" y="288" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Publish the sensitivity alongside the score, so a designation cannot rest on an unstated function</text>
+</svg>
 
 ## Compliance Notes
 

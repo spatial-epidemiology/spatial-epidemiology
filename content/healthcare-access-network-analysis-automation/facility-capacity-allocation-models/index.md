@@ -8,6 +8,7 @@ This guide sits within [Healthcare Access & Network Analysis Automation](https:/
 <svg viewBox="0 0 780 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five-stage facility capacity allocation modeling pipeline" style="width:100%;max-width:780px;display:block;margin:1.5rem auto">
   <title>Facility Capacity Allocation Pipeline</title>
   <desc>Five stages connected left to right: Harmonize geospatial data and enforce schema, Build network-constrained service footprints, Apply constraint-based allocation algorithms, Validate statistics and audit equity, and Deploy the production pipeline with monitoring.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -127,6 +128,7 @@ Once network accessibility is quantified, allocation becomes a mathematical opti
 <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Capacitated p-median assignment matching demand zones to capacity-limited facilities" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Capacitated Allocation: Demand-to-Facility Assignment Under Throughput Limits</title>
   <desc>Four demand zones on the left, each with a demand volume, are assigned by minimum network travel time to three facilities on the right, each with a bed capacity. Zone A and Zone B route to Facility 1; Zone C routes to Facility 2; Zone D would prefer Facility 2 but it is saturated, so its demand spills to Facility 3 — illustrating how the capacity constraint overrides nearest-facility preference.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="alloc-arr" markerWidth="9" markerHeight="9" refX="7.5" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -250,6 +252,49 @@ Validation pipelines should execute automated hypothesis testing:
 
 Version-control every validation metric alongside the model parameters that produced it, so a regulatory reviewer can reproduce both the allocation and the evidence that it passed.
 
+## Allocation Is a Policy Statement in Arithmetic Form
+
+Every allocation model embeds an objective, and the objective is a value judgement that the code
+makes look like a technical default. Three objectives are common, they are mutually incompatible,
+and they place clinics in different towns:
+
+<svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three allocation objectives and the very different siting decisions each produces on identical demand data" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Three Objectives, Three Different Clinics</title>
+  <desc>The same demand surface solved under three objectives. Minimising total travel time places the facility in the population centre and leaves the sparse periphery with the longest trips. Minimising the worst-case trip places it toward the periphery, raising the average for everyone to lower the maximum for a few. Maximising coverage within a thirty-minute threshold places it where the most people fall inside the threshold, which is a third location again. Each is defensible; none is neutral.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Same demand, three objectives, three sites</text>
+  <rect x="20" y="58" width="200" height="164" rx="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
+  <rect x="250" y="58" width="200" height="164" rx="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
+  <rect x="480" y="58" width="200" height="164" rx="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
+  <circle cx="86" cy="110" r="14" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="112" cy="130" r="19" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="92" cy="152" r="12" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="176" cy="96" r="7" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="192" cy="188" r="6" fill="currentColor" fill-opacity="0.16" stroke="none"/>
+  <circle cx="316" cy="110" r="14" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="342" cy="130" r="19" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="322" cy="152" r="12" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="406" cy="96" r="7" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="422" cy="188" r="6" fill="currentColor" fill-opacity="0.16" stroke="none"/>
+  <circle cx="546" cy="110" r="14" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="572" cy="130" r="19" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="552" cy="152" r="12" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="636" cy="96" r="7" fill="currentColor" fill-opacity="0.16" stroke="none"/><circle cx="652" cy="188" r="6" fill="currentColor" fill-opacity="0.16" stroke="none"/>
+  <path d="M104,124 L114,144 L94,144 Z" fill="currentColor" opacity="0.95"/>
+  <path d="M382,146 L392,166 L372,166 Z" fill="currentColor" opacity="0.95"/>
+  <path d="M576,124 L586,144 L566,144 Z" fill="currentColor" opacity="0.95"/>
+  <circle cx="576" cy="134" r="34" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6" stroke-dasharray="5 3"/>
+  <text x="120" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">min total travel</text>
+  <text x="350" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">min worst-case trip</text>
+  <text x="580" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">max coverage &#8804; 30 min</text>
+  <text x="120" y="262" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">efficient; abandons the edge</text>
+  <text x="350" y="262" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">fairer tail; worse average</text>
+  <text x="580" y="262" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">threshold decides everything</text>
+  <text x="350" y="292" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">The triangle moves because the objective moved, not because the data did</text>
+  <text x="350" y="310" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">Name the objective in the report, next to the map, in the words a commissioner would use</text>
+</svg>
+
+The third panel deserves particular care because its threshold does double duty. A coverage
+objective at thirty minutes and the same objective at forty-five minutes are different policies, not
+different tunings, and the second will often site the facility somewhere the first would never
+consider. Whenever a coverage model is used, the threshold has to be sourced from a standard — a
+statutory access requirement, an accreditation rule, a published clinical guideline — rather than
+chosen because it produced a defensible-looking map.
+
+The audit consequence is that an allocation run's provenance record must carry the objective
+function name, the threshold if one applies, and the capacity constraints as supplied, because those
+three items determine the answer more than the road network does. A reviewer handed only the
+resulting site list cannot reconstruct any of them.
+
 ## Edge Cases & Failure Modes
 
 Production allocation pipelines fail in characteristic ways, and each needs an explicit guard:
@@ -267,6 +312,21 @@ Operational deployment requires a fault-tolerant, audit-ready architecture. Orch
 Determinism is a compliance requirement, not a convenience: sort zones and facilities by stable IDs before building the model (as the code above does) so re-running identical inputs reproduces an identical assignment bit-for-bit. Hash the full configuration — zone set, facility set, capacity ceilings, impedance ceiling, penalty — with SHA-256 and record the digest with every run, so any allocation decision can be tied back to the exact parameters that produced it.
 
 Emit structured JSON logs at every stage capturing input dataset checksums and row counts, CRS transformation and validation flags, routing-engine version and graph build timestamp, solver convergence status and objective value, and equity-metric outputs with any threshold violations. Persist the assignment output with an explicit, documented schema — `zone_id`, `facility_id`, `demand`, `travel_min`, `run_sha256`, `model_version` — and attach ISO 19115 lineage metadata (source, transformation steps, parameter configuration) so the data product is self-describing. Ship logs to a centralized SIEM or object store with immutable retention to satisfy both internal governance and external HIPAA / GDPR audit.
+
+### Capacity that changes by hour and by day
+
+Every model on this page treats capacity as a single number per facility, and that simplification
+is usually acceptable for planning and never acceptable for operational response. A clinic with
+forty appointment slots has none of them available on a Sunday, and an emergency department's
+effective capacity varies more within a week than it does between quarters. When the question is
+strategic — where should the next facility go — a single annualized capacity figure is the right
+input. When the question is operational — where should today's overflow be directed — the model
+needs a capacity vector indexed by time, and the allocation has to be re-solved on the same cadence
+as the decision it supports.
+
+Record which of the two questions a given run answers in the output metadata. A planning allocation
+reused as an operational one is a specific and recurring failure, and the two are indistinguishable
+once the numbers are in a spreadsheet.
 
 ## Related Topics
 

@@ -28,6 +28,7 @@ The mechanics of the two kernels over the same uneven density are the whole argu
 <svg viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fixed-distance kernel versus adaptive nearest-neighbor kernel over uneven point density" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Fixed-Distance vs Adaptive Nearest-Neighbor Kernels</title>
   <desc>Two panels over the same uneven point density, a sparse cluster of units at the top and a dense cluster at the bottom. The left panel, fixed-distance bandwidth, draws the same-radius kernel around a unit in each panel: in the sparse region the fixed radius encloses only a few units, in the dense region the same radius encloses many. The right panel, adaptive nearest-neighbor bandwidth, draws a large kernel in the sparse region and a small kernel in the dense region so that each encloses the same fixed neighbor count k. An arrow between the panels marks that the adaptive radius adjusts to local density.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="bw-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -72,6 +73,42 @@ The mechanics of the two kernels over the same uneven density are the whole argu
   <text x="620" y="335" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">dense: tight radius, k=6</text>
   <line x1="360" y1="200" x2="398" y2="200" stroke="currentColor" stroke-width="1.4" opacity="0.6" marker-end="url(#bw-arr)"/>
   <text x="380" y="372" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity="0.65">Adaptive support keeps every local fit on the same neighbor count k despite uneven density</text>
+</svg>
+
+The choice is decided by one property of the study area that can be measured before any model is
+fitted: how far sample density varies from the densest place to the sparsest.
+
+<svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sample density across zones from urban core to rural edge, and the local sample size a fixed bandwidth yields in each zone" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Why a Fixed Band Starves the Sparse End of the Transect</title>
+  <desc>Two bar charts. The left shows tract density falling steeply from an urban core to a rural edge across eight zones. The right shows the local sample size a single fixed fifteen-kilometre bandwidth produces in each of those zones: ninety-six regressions' worth of data at the urban end, falling to three at the rural edge. A dashed floor marks p plus one, the minimum needed to estimate the model at all; the two rightmost zones fall below it, so those local regressions are under-determined.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">One bandwidth, two very different regression problems</text>
+  <text x="186" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">tract density per zone</text>
+  <text x="526" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">local n under a fixed 15 km band</text>
+  <line x1="40" y1="250" x2="332" y2="250" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="380" y1="250" x2="672" y2="250" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <rect x="42" y="90" width="28" height="160" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="78" y="113" width="28" height="137" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="114" y="143" width="28" height="107" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="150" y="178" width="28" height="72" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="186" y="204" width="28" height="46" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="222" y="221" width="28" height="29" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="258" y="233" width="28" height="17" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="294" y="241" width="28" height="9" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="382" y="110" width="28" height="140" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="418" y="136" width="28" height="114" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="454" y="165" width="28" height="85" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="490" y="200" width="28" height="50" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="526" y="222" width="28" height="28" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="562" y="234" width="28" height="16" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="598" y="241" width="28" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.85"/>
+  <rect x="634" y="246" width="28" height="4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.85"/>
+  <line x1="380" y1="241" x2="672" y2="241" stroke="currentColor" stroke-width="1.2" opacity="0.6" stroke-dasharray="5 3"/>
+  <text x="392" y="236" font-size="9" font-weight="700" fill="currentColor" opacity="0.8">p + 1 = 6</text>
+  <text x="614" y="214" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">under-determined</text>
+  <text x="186" y="272" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">urban core &#8594; rural edge</text>
+  <text x="526" y="272" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">urban core &#8594; rural edge</text>
+  <text x="350" y="300" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">An adaptive kernel holds the right-hand chart flat by construction &#8212; that is the whole of the argument</text>
 </svg>
 
 ## Prerequisites
@@ -187,6 +224,47 @@ WARNING {"event":"thin_local_fit","bw":9,"covariates":5}
 Raise the floor on the adaptive count (or drop a covariate) so each local fit keeps a comfortable ratio of observations to parameters.
 
 **3. Coefficient instability across the density gradient.** Even when a fixed bandwidth "works," its local coefficients are far noisier in the sparse tail than the adaptive equivalent. Compare the variance of a coefficient surface between the two fits; a fixed bandwidth whose sparse-region coefficients swing wildly relative to adaptive is over-fitting the frontier. This residual instability is also what you would catch by testing the surface for leftover spatial structure with [Global & Local Moran's I Implementation](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/global-local-morans-i-implementation/) — patchy, high-variance coefficients often leave autocorrelated residuals behind.
+
+Stated as a single number per tract, the difference between the two kernels is stark, and it is the
+number that should decide the choice:
+
+<svg viewBox="0 0 700 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grouped bars comparing effective local sample size under a fixed bandwidth and an adaptive nearest-neighbour bandwidth across six tracts" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Effective Local Sample Size Under Each Kernel</title>
+  <desc>Grouped bars for six tracts running from urban to remote. Under a fixed bandwidth the local sample size falls from eighty-eight in the first urban tract to four in the most remote, crossing below the minimum of six. Under an adaptive nearest-neighbour bandwidth every tract has exactly thirty observations by construction, so no local regression is under-determined, at the cost of a physically different neighbourhood radius in each place.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Effective local sample size, tract by tract</text>
+  <rect x="356" y="42" width="14" height="10" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <text x="376" y="51" font-size="9.5" fill="currentColor" opacity="0.8">fixed 15 km</text>
+  <rect x="466" y="42" width="14" height="10" fill="currentColor" fill-opacity="0.62" stroke="currentColor" stroke-width="1" opacity="0.8"/>
+  <text x="486" y="51" font-size="9.5" fill="currentColor" opacity="0.8">adaptive, k = 30</text>
+  <line x1="70" y1="250" x2="620" y2="250" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="70" y1="250" x2="70" y2="66" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="60" y="254" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="60" y="184" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">30</text>
+  <text x="60" y="118" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">60</text>
+  <text x="60" y="72" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">90</text>
+  <line x1="70" y1="236.8" x2="620" y2="236.8" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-dasharray="5 3"/>
+  <text x="626" y="241" font-size="9" font-weight="700" fill="currentColor" opacity="0.8">minimum n = 6</text>
+  <rect x="90" y="56" width="30" height="194" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="124" y="184" width="30" height="66" fill="currentColor" fill-opacity="0.62" stroke="currentColor" stroke-width="1" opacity="0.8"/>
+  <rect x="180" y="109" width="30" height="141" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="214" y="184" width="30" height="66" fill="currentColor" fill-opacity="0.62" stroke="currentColor" stroke-width="1" opacity="0.8"/>
+  <rect x="270" y="160" width="30" height="90" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="304" y="184" width="30" height="66" fill="currentColor" fill-opacity="0.62" stroke="currentColor" stroke-width="1" opacity="0.8"/>
+  <rect x="360" y="202" width="30" height="48" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="394" y="184" width="30" height="66" fill="currentColor" fill-opacity="0.62" stroke="currentColor" stroke-width="1" opacity="0.8"/>
+  <rect x="450" y="230" width="30" height="20" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="484" y="184" width="30" height="66" fill="currentColor" fill-opacity="0.62" stroke="currentColor" stroke-width="1" opacity="0.8"/>
+  <rect x="540" y="241" width="30" height="9" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="574" y="184" width="30" height="66" fill="currentColor" fill-opacity="0.62" stroke="currentColor" stroke-width="1" opacity="0.8"/>
+  <text x="122" y="270" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.78">urban</text>
+  <text x="212" y="270" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.78">urban</text>
+  <text x="302" y="270" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.78">suburb</text>
+  <text x="392" y="270" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.78">suburb</text>
+  <text x="482" y="270" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.78">rural</text>
+  <text x="572" y="270" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.78">remote</text>
+  <text x="350" y="294" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">Adaptive trades a constant radius for a constant sample &#8212; and only one of those two can be constant</text>
+</svg>
 
 ## Compliance Notes
 

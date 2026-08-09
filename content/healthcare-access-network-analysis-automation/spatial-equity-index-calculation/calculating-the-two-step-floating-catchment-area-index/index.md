@@ -95,6 +95,7 @@ A full demand × supply matrix is O(n²) and exhausts memory at county scale. Ke
 <svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Catchment pre-filter collapsing a dense demand by supply matrix to a sparse in-threshold subset" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>Spatial pre-filter: dense O(n²) matrix to sparse in-catchment pairs</title>
   <desc>On the left, a full demand-by-supply matrix has every cell filled, representing O(n squared) pairs that exhaust memory at county scale. A pre-filter step keeps only the cells whose network distance is within the catchment threshold. On the right, the same grid is mostly empty, with only the in-threshold cells retained as a sparse set of pairs that feed the two ratio passes.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="pf-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -214,6 +215,7 @@ The two floating-catchment passes chain together as follows: facility supply rat
 <svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-step floating catchment area index computation" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>Two-Step Floating Catchment Area (2SFCA)</title>
   <desc>Two stacked steps. Step 1 (supply perspective): for each facility j, sum the decay-weighted demand within its catchment, then compute the supply-to-demand ratio R_j equal to capacity divided by weighted demand. Step 2 (demand perspective): for each demand site i, sum the decay-weighted R_j of all reachable facilities to produce the accessibility score A_i. The R_j ratios from Step 1 feed Step 2.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -284,6 +286,33 @@ drift = (curr.median() - prev.median()) / prev.median()
 if abs(drift) > 0.15:
     logging.warning(f"median access drifted {drift:.1%} vs prior run — validate routing & params")
 ```
+
+The edge effect is worth seeing rather than describing, because its signature on a published map is
+distinctive and often mistaken for a genuine finding:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Accessibility scores falling sharply in a band along the study-area boundary, an artefact of ignoring facilities across the line" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Boundary Band That Is Not a Real Finding</title>
+  <desc>A study area with accessibility scores shaded by value. Scores are healthy through the interior and fall away in a uniform band along every edge of the study area, including edges where clinics sit just across the administrative line. Two such clinics are drawn outside the boundary, invisible to the calculation. The low band follows the boundary rather than following any feature of the population or the road network, which is the signature of the artefact.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">A low band that follows the boundary is following the boundary</text>
+  <rect x="120" y="56" width="360" height="200" rx="4" fill="none" stroke="currentColor" stroke-width="2" opacity="0.75"/>
+  <rect x="120" y="56" width="360" height="34" fill="currentColor" fill-opacity="0.06"/>
+  <rect x="120" y="222" width="360" height="34" fill="currentColor" fill-opacity="0.06"/>
+  <rect x="120" y="90" width="46" height="132" fill="currentColor" fill-opacity="0.06"/>
+  <rect x="434" y="90" width="46" height="132" fill="currentColor" fill-opacity="0.06"/>
+  <rect x="166" y="90" width="268" height="132" fill="currentColor" fill-opacity="0.24"/>
+  <rect x="204" y="112" width="192" height="88" fill="currentColor" fill-opacity="0.38"/>
+  <circle cx="252" cy="146" r="5" fill="currentColor" opacity="0.95"/>
+  <circle cx="330" cy="172" r="5" fill="currentColor" opacity="0.95"/>
+  <circle cx="368" cy="126" r="5" fill="currentColor" opacity="0.95"/>
+  <circle cx="510" cy="122" r="5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.9"/>
+  <circle cx="92" cy="196" r="5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.9"/>
+  <text x="524" y="126" font-size="9" font-weight="700" fill="currentColor">clinic, 6 km away,</text>
+  <text x="524" y="140" font-size="9" font-weight="700" fill="currentColor">not in the dataset</text>
+  <text x="80" y="216" text-anchor="end" font-size="9" font-weight="700" fill="currentColor">also excluded</text>
+  <text x="300" y="272" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">shading: darker = higher accessibility score</text>
+  <text x="350" y="292" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Buffer the facility inventory well beyond the study area, then clip the results &#8212; never the reverse</text>
+</svg>
 
 ## Compliance Notes
 

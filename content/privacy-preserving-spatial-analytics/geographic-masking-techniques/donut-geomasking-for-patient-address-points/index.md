@@ -28,6 +28,7 @@ The geometry of a single donut displacement makes the guarantee visible: the mas
 <svg viewBox="0 0 560 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Donut geomasking geometry: a true point at center, an inner forbidden circle of radius r-min, an outer circle of radius r-max, and a masked point placed on the shaded annulus between them" style="width:100%;max-width:560px;display:block;margin:1.5rem auto">
   <title>Donut Displacement Geometry</title>
   <desc>A true patient location sits at the center. An inner circle of radius r-min marks the forbidden zone no masked point may enter. An outer dashed circle of radius r-max caps the displacement. The ring between them is shaded and labelled the allowed band. A displacement vector leaves the center at a uniformly random bearing theta and ends at a masked point lying within the ring. The caption gives the area-correct radius formula, which spreads masked points evenly across the ring and never inside r-min.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="dn-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.7"/>
@@ -52,6 +53,33 @@ The geometry of a single donut displacement makes the guarantee visible: the mas
   <text x="280" y="415" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.72">bearing &#952; ~ Uniform(0, 2&#960;)</text>
   <text x="280" y="440" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.72">r = &#8730;( U(r_max&#178; &#8722; r_min&#178;) + r_min&#178; ),  U ~ Uniform(0,1)</text>
   <text x="280" y="458" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.6" font-weight="600">Points land uniformly across the ring — never inside r_min, never past r_max</text>
+</svg>
+
+The inner radius is the entire point of the method, and its absence is what makes plain
+perturbation unsafe rather than merely weaker:
+
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Distribution of displacement distances under uniform perturbation and under donut masking, showing the spike near zero that donut masking removes" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>The Spike Near Zero That Donut Masking Removes</title>
+  <desc>Two displacement-distance distributions. Under uniform perturbation within a five-hundred-metre radius, a meaningful share of points land within fifty metres of their true location — for those cases the mask has done nothing. Under donut masking with an inner radius of one hundred and fifty metres, that region is empty by construction and the distribution begins at the inner radius. The area under both curves is the same; only the left tail differs, and the left tail is where re-identification happens.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The left tail is the whole risk, and donut masking deletes it</text>
+  <line x1="80" y1="236" x2="80" y2="54" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="80" y1="236" x2="620" y2="236" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <path d="M80,236 L80,110 L128,124 L192,146 L272,170 L368,192 L480,212 L600,232 L620,236 Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.7" opacity="0.7"/>
+  <path d="M242,236 L242,120 L300,132 L376,152 L468,178 L560,206 L620,230 L620,236 Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.2" opacity="0.9"/>
+  <rect x="80" y="54" width="60" height="182" fill="currentColor" fill-opacity="0.07" stroke="none"/>
+  <text x="110" y="70" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor">unmasked</text>
+  <text x="110" y="83" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor">in practice</text>
+  <line x1="242" y1="236" x2="242" y2="100" stroke="currentColor" stroke-width="1.4" opacity="0.6" stroke-dasharray="5 3"/>
+  <text x="252" y="96" font-size="9.5" font-weight="700" fill="currentColor">inner radius, 150 m</text>
+  <text x="330" y="130" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">donut</text>
+  <text x="150" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.75">uniform</text>
+  <text x="80" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="242" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">150 m</text>
+  <text x="440" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">400 m</text>
+  <text x="620" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">700 m</text>
+  <text x="330" y="276" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">displacement distance</text>
+  <text x="330" y="294" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">Both distributions have the same median; only one of them has no unmasked cases</text>
 </svg>
 
 ## Prerequisites
@@ -168,6 +196,39 @@ def resample_if_uninhabitable(x, y, rng, r_min, r_max, habitable, max_tries=25):
 ```
 
 Do not "solve" a coastal point by shrinking $r_{\min}$ for it — that quietly weakens the privacy floor exactly where it is already hard to satisfy. Flag it for review instead.
+
+Displacement must respect the geography it moves through, or it produces records that are both
+private and impossible:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Masked points that have landed in water, outside the reporting county, and on an industrial site, with a constrained resample that keeps them habitable" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Three Places a Masked Point Must Not Land</title>
+  <desc>A county boundary with a lake and an industrial zone inside it. Three masked points have landed implausibly: one in the lake, one across the county line, and one on the industrial site. Each is redrawn under a constrained resample that rejects candidate positions outside habitable land and outside the reporting unit, so the released point remains both displaced and plausible. A point that crosses the county line is the most damaging of the three because it corrupts the denominator as well as the location.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">A private point that could not exist is still a data-quality defect</text>
+  <path d="M60,58 L470,58 L470,244 L60,244 Z" fill="none" stroke="currentColor" stroke-width="2" opacity="0.7"/>
+  <text x="74" y="76" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">reporting county</text>
+  <path d="M110,150 C150,124 210,132 232,158 C250,180 216,208 174,206 C126,204 96,182 110,150 Z" fill="currentColor" fill-opacity="0.13" stroke="currentColor" stroke-width="1.4" opacity="0.7"/>
+  <text x="172" y="180" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">lake</text>
+  <rect x="330" y="94" width="110" height="66" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.4" opacity="0.7" stroke-dasharray="4 3"/>
+  <text x="385" y="132" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">industrial</text>
+  <circle cx="170" cy="176" r="4.5" fill="currentColor" opacity="0.95"/>
+  <circle cx="386" cy="126" r="4.5" fill="currentColor" opacity="0.95"/>
+  <circle cx="528" cy="150" r="4.5" fill="currentColor" opacity="0.95"/>
+  <circle cx="246" cy="118" r="4.5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.9"/>
+  <circle cx="300" cy="196" r="4.5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.9"/>
+  <circle cx="424" cy="204" r="4.5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.9"/>
+  <path d="M170,176 L242,122" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-dasharray="3 2"/>
+  <path d="M386,126 L302,192" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-dasharray="3 2"/>
+  <path d="M528,150 L428,200" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-dasharray="3 2"/>
+  <text x="540" y="126" font-size="9" font-weight="700" fill="currentColor">outside the county</text>
+  <text x="540" y="140" font-size="8.5" fill="currentColor" opacity="0.75">wrong denominator too</text>
+  <circle cx="510" cy="212" r="4.5" fill="currentColor" opacity="0.95"/>
+  <text x="522" y="216" font-size="9" fill="currentColor" opacity="0.8">rejected draw</text>
+  <circle cx="510" cy="234" r="4.5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.9"/>
+  <text x="522" y="238" font-size="9" fill="currentColor" opacity="0.8">accepted resample</text>
+  <text x="350" y="276" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Constrain the resample to habitable land inside the reporting unit, and log the rejection rate</text>
+  <text x="350" y="292" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">a rejection rate above about 30% means the radius is too large for this geography</text>
+</svg>
 
 ## Compliance Notes
 

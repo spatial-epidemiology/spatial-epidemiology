@@ -8,6 +8,7 @@ This guide solves one narrow problem: computing a defensible, edge-corrected, si
 <svg viewBox="0 0 800 188" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four-stage Ripley's K-function pipeline for vector-borne disease surveillance" style="width:100%;max-width:800px;display:block;margin:1.5rem auto">
   <title>Ripley's K-Function VBD Pipeline</title>
   <desc>Four stages connected left to right: Validate and Project (planar meter CRS, disclosure threshold, optional jitter), Compute K (pairwise distances, translation edge correction), Monte Carlo Envelope (999 CSR simulations, seeded RNG), and Interpret and Audit (flag significant distance bands, log provenance). An audit trail spans all four stages.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="rk-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -235,6 +236,7 @@ Note the $(r+1)/(m+1)$ p-value form rather than the raw proportion: counting the
 <svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Observed Ripley's K curve plotted against the CSR envelope, with the distance band where the curve exits the upper bound marked as significant clustering" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Observed K(d) Against the CSR Envelope</title>
   <desc>A distance-versus-K plot. A shaded band shows the Monte Carlo envelope between the lower and upper CSR percentile bounds. The observed K curve tracks inside the envelope at short distances, then rises above the upper bound across a middle distance band that is highlighted as statistically significant clustering, before settling back near the envelope. The horizontal axis is the distance d in metres and the vertical axis is the K-function value.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="rk2-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -305,6 +307,41 @@ RuntimeError: Only 612/999 simulations completed — check window geometry.
 ```
 
 For more than roughly 50,000 events the full $n\times n$ `squareform` matrix exhausts memory; switch to a chunked or KD-tree neighbor query, or delegate to `pointpats`, which streams pairwise counts.
+
+The correction is not a refinement at the margin. Left out, it bends the whole curve downward at
+exactly the distances a vector-borne investigation cares about:
+
+<svg viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Besag L of d minus d curves with and without edge correction against the complete spatial randomness envelope" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>What Omitting Edge Correction Does to L(d)</title>
+  <desc>Two curves of the Besag transform L of d minus d against distance, with a shaded envelope around zero representing complete spatial randomness. The edge-corrected curve rises above the envelope at short distances, peaks around six hundred metres, and stays modestly above zero out to two kilometres. The uncorrected curve rises much less, crosses back through the envelope near eight hundred metres, and falls steeply below it, ending far outside the envelope on the low side — an artefact of unobserved neighbours beyond the study boundary, not evidence of inhibition.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Omitting edge correction manufactures inhibition at long range</text>
+  <rect x="80" y="185" width="540" height="30" fill="currentColor" fill-opacity="0.09" stroke="none"/>
+  <line x1="80" y1="200" x2="620" y2="200" stroke="currentColor" stroke-width="1.4" opacity="0.5" stroke-dasharray="5 4"/>
+  <text x="628" y="204" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">CSR</text>
+  <line x1="80" y1="278" x2="80" y2="90" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="80" y1="278" x2="632" y2="278" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="70" y="264" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">&#8722;100</text>
+  <text x="70" y="204" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="70" y="144" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">+100</text>
+  <text x="42" y="184" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" transform="rotate(-90 42 184)">L(d) &#8722; d</text>
+  <path d="M80,200 L161,158 L242,146 L323,150 L404,155 L485,158 L566,160 L620,162" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <path d="M80,200 L161,173 L242,170 L323,182 L404,206 L485,233 L566,257 L620,269" fill="none" stroke="currentColor" stroke-width="1.9" opacity="0.7" stroke-dasharray="7 4"/>
+  <text x="330" y="140" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">edge-corrected (Ripley isotropic)</text>
+  <text x="440" y="252" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">uncorrected</text>
+  <text x="80" y="294" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="215" y="294" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">500 m</text>
+  <text x="350" y="294" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">1 km</text>
+  <text x="485" y="294" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">1.5 km</text>
+  <text x="620" y="294" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">2 km</text>
+  <text x="330" y="316" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">The dashed curve leaves the envelope downward &#8212; a boundary artefact reported as a real result</text>
+</svg>
+
+The mechanism is simple and worth naming, because it makes the artefact predictable rather than
+mysterious. A case near the study boundary has neighbours that exist but were never observed,
+because they fall outside the window. Every ring drawn around that case therefore under-counts, and
+the deficit grows with the radius, since a larger ring intersects the boundary over a longer arc.
+The result is a curve that looks like increasing regularity with distance on data that has none.
 
 ## Compliance Notes
 

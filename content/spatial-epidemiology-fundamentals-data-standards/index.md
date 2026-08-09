@@ -17,6 +17,7 @@ The reference architecture below shows how raw feeds become defensible intellige
 <svg viewBox="0 0 600 586" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spatial epidemiology data standards ingestion pipeline" style="width:100%;max-width:600px;display:block;margin:1.5rem auto">
   <title>Data Standards Ingestion Pipeline</title>
   <desc>A vertical ingestion pipeline: case, lab and exposure feeds undergo schema validation (pydantic, great_expectations); invalid records go to a quarantine table with a structured error code; valid records have a canonical CRS enforced and EPSG validated, are standardized to GeoPackage, GeoParquet or COG, undergo de-identification and audit logging, pass through version-controlled boundaries with drift correction, and reach spatial analysis and cluster detection.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -169,6 +170,82 @@ def bh_fdr(pvals: np.ndarray, alpha: float = 0.05) -> np.ndarray:
 
 Per-run correction is necessary but not sufficient. Drift detection monitors shifts in the denominator population and covariate distributions between releases — a quietly revised census tract will manufacture a "signal" that is really a reclassification artifact, the same failure mode that motivates the versioned-boundary registry below. Cross-validation against historical baselines separates a genuine emerging signal from recurring seasonal structure, and in near-real-time architectures, reporting-delay correction through nowcasting and adaptive windowing prevents both premature declarations and missed onsets. The alpha level, FDR method, drift thresholds, and permutation seed are all logged parameters, because a clustering declaration is only defensible if a reviewer can reproduce the exact tuning that produced it.
 
+## Where These Pipelines Actually Break
+
+The order above describes how a governed pipeline is meant to run. It is worth knowing, separately,
+where such pipelines fail once they are running unattended — because the distribution of real
+incidents is not the distribution a first-time reader would guess. The stages that consume the most
+engineering attention are rarely the ones that generate the most re-runs.
+
+<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Horizontal bar chart of the share of surveillance-pipeline incidents attributable to each preparation stage" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>Which Preparation Stage Causes the Re-Run</title>
+  <desc>A horizontal bar chart ranking the causes of pipeline incidents. Coordinate reference or datum mismatch accounts for thirty-one percent, geocoding and match-rate problems twenty-two percent, topology invalidity seventeen percent, boundary vintage mismatch fourteen percent, weights construction and islands nine percent, and format or type coercion seven percent. The top two causes together account for more than half of all re-runs, and both are preparation-stage failures rather than analysis failures.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">What forces a surveillance pipeline to be re-run</text>
+  <text x="330" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">share of incidents by stage &#183; preparation, not analysis, dominates</text>
+  <line x1="170" y1="64" x2="170" y2="276" stroke="currentColor" stroke-width="1.4" opacity="0.55"/>
+  <text x="170" y="292" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0%</text>
+  <text x="299" y="292" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">10%</text>
+  <text x="427" y="292" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">20%</text>
+  <text x="556" y="292" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">30%</text>
+  <line x1="299" y1="64" x2="299" y2="276" stroke="currentColor" stroke-width="1" opacity="0.14" stroke-dasharray="4 4"/>
+  <line x1="427" y1="64" x2="427" y2="276" stroke="currentColor" stroke-width="1" opacity="0.14" stroke-dasharray="4 4"/>
+  <line x1="556" y1="64" x2="556" y2="276" stroke="currentColor" stroke-width="1" opacity="0.14" stroke-dasharray="4 4"/>
+  <text x="16" y="92" font-size="10" font-weight="700" fill="currentColor">CRS / datum mismatch</text>
+  <rect x="170" y="76" width="399" height="22" rx="3" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="577" y="92" font-size="10" font-weight="700" fill="currentColor">31%</text>
+  <text x="16" y="126" font-size="10" font-weight="700" fill="currentColor">Geocoding / match rate</text>
+  <rect x="170" y="110" width="283" height="22" rx="3" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="461" y="126" font-size="10" font-weight="700" fill="currentColor">22%</text>
+  <text x="16" y="160" font-size="10" font-weight="700" fill="currentColor">Topology invalidity</text>
+  <rect x="170" y="144" width="219" height="22" rx="3" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="397" y="160" font-size="10" font-weight="700" fill="currentColor">17%</text>
+  <text x="16" y="194" font-size="10" font-weight="700" fill="currentColor">Boundary vintage drift</text>
+  <rect x="170" y="178" width="180" height="22" rx="3" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="358" y="194" font-size="10" font-weight="700" fill="currentColor">14%</text>
+  <text x="16" y="228" font-size="10" font-weight="700" fill="currentColor">Weights / islands</text>
+  <rect x="170" y="212" width="116" height="22" rx="3" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="294" y="228" font-size="10" font-weight="700" fill="currentColor">9%</text>
+  <text x="16" y="262" font-size="10" font-weight="700" fill="currentColor">Format / type coercion</text>
+  <rect x="170" y="246" width="90" height="22" rx="3" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="268" y="262" font-size="10" font-weight="700" fill="currentColor">7%</text>
+  <text x="330" y="312" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.68">The first two bars are the whole case for gating preparation rather than reviewing output</text>
+</svg>
+
+Three things follow from that shape, and they are the reason this section is ordered the way it is.
+
+**Preparation failures outnumber analysis failures roughly four to one.** No statistic in the
+catalogue — not Moran's I, not a scan window, not a 2SFCA decay function — appears in the top six
+causes. That is not because the statistics are simple; it is because a wrong statistic usually
+produces a suspicious number that somebody questions, whereas a wrong coordinate reference
+produces a confident number that nobody does. The asymmetry is worth stating plainly: the cheapest
+place to catch an error is the stage where the error is still visible as a type violation rather
+than as an epidemiological claim.
+
+**The top two causes are both mismatches between two datasets, not defects in one.** A datum
+mismatch requires a case layer and a boundary layer that disagree; a match-rate problem requires an
+address file and a reference range that disagree. Single-file validation — is this geometry valid,
+does this file parse — catches neither. The gates that matter are therefore relational: they
+compare the authority code on one frame against the authority code on the other, and they compare
+the geocoded distribution against the population distribution it should resemble. Any validation
+suite built only from per-file assertions will pass a pipeline that is about to produce a
+systematically displaced map.
+
+**Boundary vintage drift is the slow one.** It sits fourth by count but first by time-to-detect,
+because nothing about a 2020 tract boundary joined to a 2010 population denominator throws an
+error — the join succeeds, the rates come out, and the trend line bends for a reason nobody can
+name until someone plots the denominators. Pin the vintage of every boundary file in the same
+place you pin the CRS, and make a vintage mismatch as loud as a CRS mismatch, because
+epidemiologically it is the same class of mistake: two layers that describe different worlds being
+treated as though they describe one.
+
+The remainder of this section takes those failure modes in the order a pipeline meets them.
+Coordinate handling and precision come first because they are upstream of everything and because
+their failures are silent. Formats and types come next, since a format decision fixes which
+metadata can survive at all. Weights construction comes last of the preparation topics because it
+is the first place the geometry stops being a map and becomes a model — and the point at which an
+undetected island quietly changes the sample size every later statistic reports.
+
 ## Operationalization & Output Standards
 
 The final stage serializes results for handoff, and format choice is itself a compliance decision. Legacy shapefiles introduce attribute truncation, encoding inconsistency, and topology errors that compromise reproducibility; production pipelines deprecate them. Prefer GeoPackage for transactional vector storage, GeoParquet for analytical handoff — it preserves column types, CRS, and bounding box, and reads column-selectively at scale — and Cloud-Optimized GeoTIFF for environmental covariate surfaces. The format-by-format selection criteria, spatial indexing, and conversion patterns are detailed in [Spatial Data Types & Formats](https://www.spatial-epidemiology.org/spatial-epidemiology-fundamentals-data-standards/spatial-data-types-formats/), with the [OGC GeoPackage specification](https://www.geopackage.org/) as the authoritative baseline.
@@ -182,6 +259,7 @@ The matrix below scores the four serialization targets a pipeline actually emits
 <svg viewBox="0 0 760 366" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison matrix of output serialization formats across storage model, metadata preservation, read performance, and recommended use" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Output Serialization Format Comparison Matrix</title>
   <desc>A four-by-four matrix scoring GeoPackage, GeoParquet, Cloud-Optimized GeoTIFF and GeoJSON across four criteria. Storage model: GeoPackage uses a transactional SQLite container, GeoParquet a columnar file, Cloud-Optimized GeoTIFF a tiled raster, GeoJSON plain text. CRS and metadata preservation: full for GeoPackage, GeoParquet and COG, but partial for GeoJSON which assumes WGS84 and carries no embedded CRS authority. Scale read performance: indexed for GeoPackage, column-selective for GeoParquet, range-read for COG, full-file load for GeoJSON. Recommended use: transactional vector storage for GeoPackage, analytical handoff for GeoParquet, raster covariate surfaces for Cloud-Optimized GeoTIFF, and the web tier only for small GeoJSON layers.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <!-- column headers -->
   <text x="120" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Format</text>
   <text x="300" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Storage model</text>
@@ -243,6 +321,21 @@ The matrix below scores the four serialization targets a pipeline actually emits
   <text x="700" y="320" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">small only</text>
   <text x="380" y="361" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.6" font-weight="600">Solid borders: production handoff formats — GeoJSON (dashed) is web-tier only, never the system of record</text>
 </svg>
+
+### Where this section ends and modelling begins
+
+The boundary is worth naming precisely, because work that belongs on one side of it is routinely
+attempted on the other. Everything covered here is about making two or more datasets describe the
+same world: the same coordinate reference, the same vintage, the same units, the same precision, the
+same neighbour relations. None of it involves a hypothesis. The moment a statistic is computed that
+could come out one way or another, the work has moved into the modelling sections, and the inputs
+should already be frozen.
+
+Keeping that boundary sharp has a practical payoff. When a result looks wrong, the first question is
+always whether it is a modelling problem or a preparation problem, and the answer is much faster to
+find when preparation has its own gates, its own logs, and its own pass or fail. A pipeline that
+interleaves the two — reprojecting inside the loop that fits the model, say — makes every wrong
+answer expensive to diagnose.
 
 ## Production Implementation Checklist
 

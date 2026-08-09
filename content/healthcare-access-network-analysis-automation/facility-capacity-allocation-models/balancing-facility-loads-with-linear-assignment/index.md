@@ -41,6 +41,7 @@ Nearest-only assignment overloads a popular facility, while the balanced assignm
 <svg viewBox="0 0 780 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of nearest-only assignment which overloads one facility versus a capacitated balanced assignment that spills demand to a facility with spare capacity" style="width:100%;max-width:780px;display:block;margin:1.5rem auto">
   <title>Nearest-Only Overload versus Balanced Capacitated Assignment</title>
   <desc>Two panels. Left panel, nearest-only: three demand units all pick the same nearest facility, whose load of 3 exceeds its capacity of 2, so it is overloaded while a second facility sits empty. Right panel, balanced assignment: two units keep the near facility filling it to capacity, and the third unit is reassigned to the second facility, so both facilities stay within capacity and total travel time rises only slightly.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="ba-arr" markerWidth="9" markerHeight="9" refX="7.5" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -88,6 +89,41 @@ Nearest-only assignment overloads a popular facility, while the balanced assignm
   <line x1="459" y1="198" x2="638" y2="188" stroke="currentColor" stroke-width="1.8" opacity="0.7" marker-end="url(#ba-arr)"/>
   <text x="556" y="250" text-anchor="middle" font-size="9" font-weight="600" fill="currentColor" opacity="0.7">u3 spills to F2</text>
   <text x="390" y="304" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.65">Balancing trades a little extra travel for u3 so no facility exceeds its capacity ceiling</text>
+</svg>
+
+The reason a greedy nearest-facility rule is not good enough shows up on a problem small enough to
+check by hand:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A three by three assignment problem where greedy nearest-facility assignment costs more in total than the optimal linear assignment" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Greedy Nearest Assignment Against the Optimal Solution</title>
+  <desc>A cost matrix for three demand areas and three facilities with a capacity of one each. Greedy nearest assignment takes the cheapest option for area one, then the cheapest remaining for area two, and is left with an expensive residual for area three, totalling fifty-eight minutes. The optimal linear assignment sacrifices four minutes on area one and saves nineteen on area three, totalling forty-three minutes. Greedy is thirty-five percent worse, and the gap grows with the number of facilities.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Greedy takes the best trip first and pays for it last</text>
+  <text x="250" y="62" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">Clinic A</text>
+  <text x="330" y="62" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">Clinic B</text>
+  <text x="410" y="62" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">Clinic C</text>
+  <text x="120" y="98" text-anchor="end" font-size="10" font-weight="700" fill="currentColor">Area 1</text>
+  <text x="120" y="148" text-anchor="end" font-size="10" font-weight="700" fill="currentColor">Area 2</text>
+  <text x="120" y="198" text-anchor="end" font-size="10" font-weight="700" fill="currentColor">Area 3</text>
+  <rect x="210" y="76" width="80" height="34" rx="4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" opacity="0.8"/><text x="250" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">9</text>
+  <rect x="290" y="76" width="80" height="34" rx="4" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1" opacity="0.45"/><text x="330" y="98" text-anchor="middle" font-size="11" fill="currentColor">13</text>
+  <rect x="370" y="76" width="80" height="34" rx="4" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1" opacity="0.45"/><text x="410" y="98" text-anchor="middle" font-size="11" fill="currentColor">21</text>
+  <rect x="210" y="126" width="80" height="34" rx="4" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1" opacity="0.45"/><text x="250" y="148" text-anchor="middle" font-size="11" fill="currentColor">11</text>
+  <rect x="290" y="126" width="80" height="34" rx="4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" opacity="0.8"/><text x="330" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">14</text>
+  <rect x="370" y="126" width="80" height="34" rx="4" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1" opacity="0.45"/><text x="410" y="148" text-anchor="middle" font-size="11" fill="currentColor">17</text>
+  <rect x="210" y="176" width="80" height="34" rx="4" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1" opacity="0.45"/><text x="250" y="198" text-anchor="middle" font-size="11" fill="currentColor">13</text>
+  <rect x="290" y="176" width="80" height="34" rx="4" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1" opacity="0.45"/><text x="330" y="198" text-anchor="middle" font-size="11" fill="currentColor">16</text>
+  <rect x="370" y="176" width="80" height="34" rx="4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" opacity="0.8"/><text x="410" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">35</text>
+  <text x="490" y="98" font-size="9.5" fill="currentColor" opacity="0.8">greedy picks 9</text>
+  <text x="490" y="148" font-size="9.5" fill="currentColor" opacity="0.8">then 14</text>
+  <text x="490" y="198" font-size="9.5" font-weight="700" fill="currentColor">and is stuck with 35</text>
+  <rect x="200" y="230" width="200" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 3" opacity="0.6"/>
+  <text x="300" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">greedy total = 58 min</text>
+  <text x="300" y="264" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">9 + 14 + 35</text>
+  <rect x="420" y="230" width="200" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.7" opacity="0.8"/>
+  <text x="520" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">optimal total = 43 min</text>
+  <text x="520" y="264" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">13 + 17 + 13</text>
+  <text x="350" y="290" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Giving up four minutes on Area 1 saves nineteen on Area 3 &#8212; greedy cannot see that trade</text>
 </svg>
 
 ## Prerequisites
@@ -203,6 +239,34 @@ for uid, fid in assignments:
 eps = np.arange(cost.shape[1]) * 1e-6      # tiny, ID-ordered nudge
 cost = cost + eps[np.newaxis, :]
 ```
+
+Balancing loads and minimising travel are separate objectives, and the balance parameter is the dial
+between them. It has no neutral setting:
+
+<svg viewBox="0 0 660 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trade-off curve between mean travel time and the load imbalance across facilities as a balancing constraint is tightened" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>The Load-Balance Against Travel-Time Frontier</title>
+  <desc>A frontier curve. With no balancing constraint, mean travel time is at its lowest, eleven minutes, but the busiest clinic carries 2.4 times the caseload of the quietest. As the balancing constraint is tightened, imbalance falls toward 1.0 while mean travel time rises to nineteen minutes. Three operating points are marked, and the middle one, at a 1.3 imbalance ratio and thirteen minutes, is where the curve bends — beyond it, each further point of balance costs disproportionately more travel.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">You are choosing a point on this curve whether you say so or not</text>
+  <line x1="80" y1="248" x2="80" y2="58" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="80" y1="248" x2="620" y2="248" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="44" y="153" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" transform="rotate(-90 44 153)">mean travel (min)</text>
+  <text x="70" y="252" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">10</text>
+  <text x="70" y="184" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">14</text>
+  <text x="70" y="116" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">18</text>
+  <path d="M110,240 L170,232 L230,222 L290,210 L350,196 L410,172 L470,140 L530,100 L580,72" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <circle cx="110" cy="240" r="5.5" fill="currentColor" opacity="0.9"/>
+  <text x="122" y="236" font-size="9" font-weight="700" fill="currentColor">unconstrained &#183; 11 min &#183; imbalance 2.4&#215;</text>
+  <circle cx="350" cy="196" r="7" fill="currentColor" opacity="1"/>
+  <text x="362" y="190" font-size="9" font-weight="700" fill="currentColor">the knee &#183; 13 min &#183; imbalance 1.3&#215;</text>
+  <circle cx="580" cy="72" r="5.5" fill="currentColor" opacity="0.9"/>
+  <text x="568" y="66" text-anchor="end" font-size="9" font-weight="700" fill="currentColor">strict parity &#183; 19 min &#183; imbalance 1.0&#215;</text>
+  <text x="110" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">2.4&#215;</text>
+  <text x="350" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">1.3&#215;</text>
+  <text x="580" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">1.0&#215;</text>
+  <text x="350" y="288" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">load imbalance (busiest / quietest caseload)</text>
+  <text x="330" y="306" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.68">Report the operating point and the two it was chosen over &#8212; that is the decision, not the solver</text>
+</svg>
 
 ## Compliance Notes
 

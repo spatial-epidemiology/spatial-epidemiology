@@ -17,6 +17,7 @@ At a glance, the calculation proceeds through five deterministic stages:
 <svg viewBox="0 0 780 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five-stage spatial equity index calculation pipeline" style="width:100%;max-width:780px;display:block;margin:1.5rem auto">
   <title>Spatial Equity Index Calculation Pipeline</title>
   <desc>Five stages connected left to right: Harmonize spatial data and validate topology, Generate network-constrained catchments, Compute vectorized supply-demand ratios, Validate statistics and produce audit-ready output, and Integrate and deploy the pipeline.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -62,6 +63,7 @@ where $S_j$ is clinically-weighted supply at facility $j$, $P_k$ is the populati
 <svg viewBox="0 0 800 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-step E2SFCA mechanic showing facility supply-to-demand ratios accumulated onto population units with distance decay" style="width:100%;max-width:800px;display:block;margin:1.75rem auto">
   <title>The Two Floating Catchments of E2SFCA</title>
   <desc>Step one floats a catchment from each facility j: it collects the demand-weighted population inside the threshold d0, discounts each resident by the distance-decay weight W, and divides clinically-weighted supply S_j by that weighted demand to form the ratio R_j. Step two floats a catchment from each population unit i: it collects every reachable facility ratio R_j, weights each by the same decay kernel, and sums them into the accessibility score A_i. The decay kernel discounts farther residents and farther facilities in both steps.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="sei2-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -296,6 +298,46 @@ def sensitivity_grid(pop_gdf, fac_gdf, *, d0_set, bandwidth_set, kernels):
 ```
 
 Validate spatial outputs against independent benchmarks — CDC Social Vulnerability Index strata or HRSA shortage-area designations — and check for clustering artifacts with global Moran's I via [Global & Local Moran's I Implementation](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/global-local-morans-i-implementation/); strong residual autocorrelation at jurisdictional edges usually signals an edge effect rather than a real disparity.
+
+The two steps of the method are not symmetric, and understanding which step each distortion enters
+is what makes a poor score diagnosable rather than merely bad:
+
+<svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The two steps of the floating catchment method with the distortion each step introduces" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>What Each Step of the Catchment Method Can Distort</title>
+  <desc>Step one computes a supply-to-demand ratio at each facility by summing the population within its catchment. Its distortions are demand double counting, because a resident inside three catchments is counted three times, and denominator inflation from a threshold set too wide. Step two sums those ratios over the facilities within each residential area's own catchment. Its distortions are the edge effect at the study-area boundary, where facilities across the line are invisible, and the assumption that all supply within the threshold is equally available.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <defs>
+    <marker id="eq-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Two steps, two entirely different failure modes</text>
+  <rect x="30" y="56" width="270" height="106" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.7" opacity="0.7"/>
+  <text x="165" y="82" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Step 1 &#183; at each facility</text>
+  <text x="165" y="106" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">R&#8342; = S&#8342; / &#931; P&#7522; within the threshold</text>
+  <text x="165" y="128" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">supply per head of the population</text>
+  <text x="165" y="144" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">that could plausibly arrive</text>
+  <rect x="400" y="56" width="270" height="106" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.7" opacity="0.7"/>
+  <text x="535" y="82" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Step 2 &#183; at each residence</text>
+  <text x="535" y="106" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">A&#7522; = &#931; R&#8342; within the threshold</text>
+  <text x="535" y="128" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">the accessibility score people</text>
+  <text x="535" y="144" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">are actually assigned</text>
+  <line x1="300" y1="109" x2="398" y2="109" stroke="currentColor" stroke-width="1.6" opacity="0.6" marker-end="url(#eq-arr)"/>
+  <text x="349" y="100" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">R&#8342;</text>
+  <line x1="165" y1="162" x2="165" y2="186" stroke="currentColor" stroke-width="1.3" opacity="0.5" marker-end="url(#eq-arr)"/>
+  <line x1="535" y1="162" x2="535" y2="186" stroke="currentColor" stroke-width="1.3" opacity="0.5" marker-end="url(#eq-arr)"/>
+  <rect x="30" y="188" width="270" height="86" rx="8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 3" opacity="0.6"/>
+  <text x="165" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">distortions entering here</text>
+  <text x="165" y="232" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">demand double counting across</text>
+  <text x="165" y="246" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">overlapping catchments</text>
+  <text x="165" y="264" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">denominator inflation if d&#8320; is wide</text>
+  <rect x="400" y="188" width="270" height="86" rx="8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 3" opacity="0.6"/>
+  <text x="535" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">distortions entering here</text>
+  <text x="535" y="232" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">edge effect: facilities across the</text>
+  <text x="535" y="246" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">study boundary are invisible</text>
+  <text x="535" y="264" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">all supply treated as equally available</text>
+  <text x="350" y="300" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">A low score at the map edge is almost always step 2; a low score in a dense core is almost always step 1</text>
+</svg>
 
 ## Edge Cases & Failure Modes
 

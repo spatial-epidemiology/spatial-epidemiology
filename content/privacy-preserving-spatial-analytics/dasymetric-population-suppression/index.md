@@ -16,6 +16,7 @@ A published rate map is a disclosure surface. Each mapped unit exposes a numerat
 <svg viewBox="0 0 840 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Disclosure-control data flow from raw counts through primary and complementary suppression and dasymetric denominators to a publishable rate map" style="width:100%;max-width:840px;display:block;margin:1.75rem auto">
   <title>Dasymetric Suppression Data Flow</title>
   <desc>A left-to-right data flow. Raw case-and-population table enters a dasymetric denominator refinement stage that redistributes population to inhabited land using a land-use mask, producing a realistic population at risk. That feeds a rate-instability check and a primary small-count suppression gate at the numerator threshold. Suppressed cells then pass to a complementary suppression stage that protects row and column totals so no suppressed value can be recovered. The result is a publishable choropleth rate map with suppressed and unstable flags. An immutable audit log of thresholds, the ancillary source, and reason codes runs beneath every stage.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="ds-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -222,6 +223,38 @@ def suppress_rate_table(units, inhabited, *, num_col="cases",
 
 The `getis-ord` hotspot family and other cluster tests consume the *unsuppressed* rate surface, which is why the unstable flag is carried as a column rather than folded into suppression: a downstream [Getis-Ord Gi* hotspot detection](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/getis-ord-gi-hotspot-detection/) run must be able to down-weight or exclude unstable units without inheriting the disclosure blanks as if they were zeros.
 
+The whole premise of the method is that population is not uniform inside a reporting unit, and the
+error that assumption removes is large enough to change a suppression decision:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A census tract's population spread uniformly by area against the same population redistributed onto its residential land only" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Uniform Areal Weighting Against a Dasymetric Redistribution</title>
+  <desc>The same census tract shown twice. On the left, its four thousand residents are spread evenly across its whole area, including a reservoir, an industrial park and forest, so a grid cell over the reservoir is credited with two hundred and forty people. On the right, the population has been redistributed onto residential land only; the reservoir cell holds zero, and the residential cells hold correspondingly more. A target polygon overlapping mostly water receives 240 people under the first method and 12 under the second.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The same 4,000 residents, two allocations</text>
+  <text x="160" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">uniform by area</text>
+  <text x="520" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">dasymetric, residential land only</text>
+  <rect x="40" y="68" width="240" height="160" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <path d="M52,86 C90,74 128,88 150,110 C168,128 156,152 122,158 C82,166 46,140 52,86 Z" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6" stroke-dasharray="4 3"/>
+  <text x="100" y="150" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">reservoir</text>
+  <rect x="186" y="176" width="84" height="44" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6" stroke-dasharray="4 3"/>
+  <text x="228" y="202" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">industrial</text>
+  <rect x="400" y="68" width="240" height="160" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <path d="M412,86 C450,74 488,88 510,110 C528,128 516,152 482,158 C442,166 406,140 412,86 Z" fill="currentColor" fill-opacity="0.02" stroke="currentColor" stroke-width="1.4" opacity="0.6" stroke-dasharray="4 3"/>
+  <text x="460" y="150" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">0 people</text>
+  <rect x="546" y="176" width="84" height="44" fill="currentColor" fill-opacity="0.02" stroke="currentColor" stroke-width="1.4" opacity="0.6" stroke-dasharray="4 3"/>
+  <text x="588" y="202" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">0 people</text>
+  <rect x="524" y="76" width="52" height="34" fill="currentColor" fill-opacity="0.42" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="576" y="76" width="52" height="34" fill="currentColor" fill-opacity="0.42" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="404" y="164" width="52" height="34" fill="currentColor" fill-opacity="0.42" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="456" y="164" width="52" height="34" fill="currentColor" fill-opacity="0.42" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="576" y="120" width="52" height="34" fill="currentColor" fill-opacity="0.42" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="88" y="100" width="46" height="34" fill="none" stroke="currentColor" stroke-width="2.2" opacity="0.95"/>
+  <rect x="448" y="100" width="46" height="34" fill="none" stroke="currentColor" stroke-width="2.2" opacity="0.95"/>
+  <text x="160" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">the marked cell is credited 240 people</text>
+  <text x="520" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">the same cell is credited 12</text>
+  <text x="350" y="284" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">A 20-fold denominator error is enough to flip a suppression decision in either direction</text>
+</svg>
+
 ## Parameter Selection & Tuning
 
 The primary threshold is the single most consequential parameter, and it is a policy choice, not a statistical one. Vital-statistics presentation standards fix it at 11; some cancer registries use 16; small-area estimation projects that publish only heavily smoothed rates may go lower. Set it from the governing standard for your data source and *never* below it, then record it in the audit log so a reviewer can confirm the floor that was in force.
@@ -250,6 +283,42 @@ for cutoff in (0.30, 0.23, 0.20):
 - **Transboundary units.** A county that straddles a state line, or a tract split by a study-area edge, has part of its population outside the frame. Its denominator is then understated and its rate overstated. Pad the study area by including neighbouring units, compute the denominator on the full geometry, and clip to the reporting area only at output.
 - **Recoverable-from-multiple-totals leaks.** Suppressing two cells in a row protects the row total but not necessarily a column total that also publishes. True cell-suppression optimality is an integer program; the greedy cascade here is a defensible approximation for nested administrative hierarchies, but any release that publishes *both* row and column margins of the same table should be checked against both dimensions, not just the grouping passed to the function.
 - **Suppression that is itself informative.** If only the highest-rate cells are ever suppressed, the pattern of blanks discloses where the extremes are. Applying the same numerator threshold everywhere — high and low counts alike — keeps the suppression pattern uninformative about the values behind it.
+
+Redistribution must conserve the published total exactly, and the check for that is arithmetic
+rather than judgement:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A pycnophylactic conservation check confirming that redistributed cell populations sum back to the published source-unit total" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Conservation Check Every Redistribution Must Pass</title>
+  <desc>A source tract with a published total of four thousand and twelve residents feeds a redistribution step that spreads that population across residential grid cells. The cells sum back to four thousand and twelve exactly. A tolerance of zero is enforced on integer counts, and any run whose cells do not reconcile is rejected rather than rounded, because a redistribution that loses or invents residents produces rates that cannot be defended against the published source figure.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <defs>
+    <marker id="da-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Redistribution is only legitimate if it conserves the published total</text>
+  <rect x="24" y="86" width="150" height="86" rx="8" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.6"/>
+  <text x="99" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Source tract</text>
+  <text x="99" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">4,012</text>
+  <text x="99" y="158" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">as published</text>
+  <line x1="174" y1="129" x2="212" y2="129" stroke="currentColor" stroke-width="1.5" opacity="0.6" marker-end="url(#da-arr)"/>
+  <rect x="214" y="72" width="200" height="114" rx="8" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.6" opacity="0.6"/>
+  <text x="314" y="94" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">redistributed cells</text>
+  <rect x="234" y="106" width="50" height="30" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.9" opacity="0.6"/><text x="259" y="126" text-anchor="middle" font-size="9" fill="currentColor">1,140</text>
+  <rect x="288" y="106" width="50" height="30" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="0.9" opacity="0.6"/><text x="313" y="126" text-anchor="middle" font-size="9" fill="currentColor">860</text>
+  <rect x="342" y="106" width="50" height="30" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="0.9" opacity="0.6"/><text x="367" y="126" text-anchor="middle" font-size="9" fill="currentColor">402</text>
+  <rect x="234" y="140" width="50" height="30" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="0.9" opacity="0.6"/><text x="259" y="160" text-anchor="middle" font-size="9" fill="currentColor">988</text>
+  <rect x="288" y="140" width="50" height="30" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="0.9" opacity="0.6"/><text x="313" y="160" text-anchor="middle" font-size="9" fill="currentColor">610</text>
+  <rect x="342" y="140" width="50" height="30" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-width="0.9" opacity="0.6"/><text x="367" y="160" text-anchor="middle" font-size="9" fill="currentColor">12</text>
+  <line x1="414" y1="129" x2="452" y2="129" stroke="currentColor" stroke-width="1.5" opacity="0.6" marker-end="url(#da-arr)"/>
+  <rect x="454" y="86" width="222" height="86" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.8" opacity="0.75"/>
+  <text x="565" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">conservation check</text>
+  <text x="565" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">&#931; cells = 4,012</text>
+  <text x="565" y="154" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.78">tolerance 0 on integer counts</text>
+  <text x="350" y="222" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">A run that does not reconcile is rejected, never rounded into agreement</text>
+  <text x="350" y="244" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">because the denominators must still defend the published source figure</text>
+  <text x="350" y="276" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.68">Log the residual, not just the pass or fail &#8212; a residual that drifts across runs is an ancillary-data change</text>
+</svg>
 
 ## Compliance & Audit Controls
 

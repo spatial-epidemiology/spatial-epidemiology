@@ -16,6 +16,7 @@ The problem is not abstract. A single de-identified case point carries a latitud
 <svg viewBox="0 0 820 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Governed disclosure-control architecture routing raw case points through a method choice to a validated public release" style="width:100%;max-width:820px;display:block;margin:1.75rem auto">
   <title>Disclosure-Control Architecture for Health Data Release</title>
   <desc>A horizontal governed pipeline. Stage one, de-identified case points arrive from ingestion. Stage two classifies the release as point or areal and reads the disclosure policy. Stage three chooses a control, fanning out to four method families: geographic masking, spatial k-anonymity, dasymetric small-count suppression, and differential privacy. Stage four validates disclosure risk against a k-anonymity and epsilon-budget threshold. Stage five emits the released product — a safe map or statistic. An immutable audit log band runs underneath every stage.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="pp-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -159,11 +160,99 @@ The Laplace mechanism achieves this for a count query of sensitivity $\Delta f =
 
 In practice a mature program layers them: mask the points, aggregate the masked points to a $k$-anonymous areal unit, suppress the small strata, and — if the table feeds a public query interface — spend a differential-privacy budget on the counts. The families are not rivals; they are stages of defense in depth.
 
+The four families are not interchangeable, and the cleanest way to see why is to plot what each
+costs against what each buys:
+
+<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The four disclosure-control families positioned by the strength of their privacy guarantee against how much analytic utility they preserve" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>Privacy Guarantee Against Analytic Utility</title>
+  <desc>Four method families plotted by the formal strength of their privacy guarantee on the horizontal axis and the analytic utility they preserve on the vertical axis. Geomasking preserves high utility but offers only an empirical, attack-dependent guarantee. Spatial k-anonymity offers a stronger but still syntactic guarantee at moderate utility cost. Small-count suppression offers a firm guarantee for the suppressed cells only, at the cost of missing data exactly where rates matter most. Differential privacy offers the only formal, composable guarantee, and pays for it with noise that dominates small counts.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">There is no free corner of this plot</text>
+  <rect x="63" y="56" width="1.6" height="192" fill="currentColor" opacity="0.55"/>
+  <rect x="64" y="247" width="560" height="1.6" fill="currentColor" opacity="0.55"/>
+  <text x="34" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" transform="rotate(-90 34 152)">utility retained</text>
+  <text x="344" y="296" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">strength of the guarantee &#8594;</text>
+  <text x="120" y="268" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">empirical</text>
+  <text x="330" y="268" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">syntactic</text>
+  <text x="540" y="268" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">formal, composable</text>
+  <circle cx="112" cy="92" r="13" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
+  <text x="112" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Geomasking</text>
+  <text x="112" y="122" text-anchor="middle" font-size="8.5" fill="currentColor" opacity="0.75">point-level analysis survives</text>
+  <circle cx="292" cy="136" r="13" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
+  <text x="292" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Spatial k-anonymity</text>
+  <text x="292" y="166" text-anchor="middle" font-size="8.5" fill="currentColor" opacity="0.75">geography coarsens where it must</text>
+  <circle cx="392" cy="206" r="13" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
+  <text x="392" y="234" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Small-count suppression</text>
+  <text x="392" y="184" text-anchor="middle" font-size="8.5" fill="currentColor" opacity="0.75">holes exactly where rates matter</text>
+  <circle cx="556" cy="170" r="13" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
+  <text x="556" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Differential privacy</text>
+  <text x="556" y="200" text-anchor="middle" font-size="8.5" fill="currentColor" opacity="0.75">noise dominates small counts</text>
+  <text x="330" y="314" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Pick the weakest guarantee that satisfies the obligation &#8212; stronger is not better if it destroys the analysis</text>
+</svg>
+
+That last line is the part most often got wrong in both directions. Reaching for differential
+privacy on a release that a documented k-anonymity threshold would satisfy buys a guarantee nobody
+required and hands the epidemiologist a rate surface too noisy to use. Reaching for geomasking on a
+release that will be joined to a small-area denominator buys almost nothing, because an attacker who
+can reconstruct the denominator can often undo the displacement. The obligation comes first, the
+method second.
+
+## Composition Is the Failure Nobody Plans For
+
+Each family above is safe in isolation and none of them is safe when applied repeatedly to
+overlapping data. This is the single most common way an agency's disclosure control fails in
+practice, and it fails silently, because every individual release passed its own review.
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three separately-approved releases of the same underlying cases, whose intersection reconstructs information none of them disclosed alone" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Three Safe Releases That Are Not Safe Together</title>
+  <desc>Three overlapping releases drawn from the same case register. A quarterly rate map by census tract, an annual count by ZIP code, and an age-stratified table by county each cleared review on their own. Their intersection is shaded: subtracting the ZIP totals from the tract totals over the overlapping period narrows several cells to a single individual, disclosing information that no one of the three releases contained.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Each release passed review; the three together did not</text>
+  <circle cx="278" cy="150" r="86" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.6" opacity="0.7"/>
+  <circle cx="422" cy="150" r="86" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.6" opacity="0.7"/>
+  <circle cx="350" cy="212" r="86" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.6" opacity="0.7"/>
+  <circle cx="350" cy="172" r="24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2"/>
+  <rect x="112" y="78" width="168" height="40" rx="7" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.2" opacity="0.55"/>
+  <text x="196" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">quarterly rates</text>
+  <text x="196" y="110" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">by tract</text>
+  <rect x="428" y="78" width="168" height="40" rx="7" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.2" opacity="0.55"/>
+  <text x="512" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">annual counts</text>
+  <text x="512" y="110" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">by ZIP</text>
+  <text x="350" y="286" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">age-stratified table by county</text>
+  <text x="480" y="176" font-size="9.5" font-weight="700" fill="currentColor">n = 1</text>
+  <line x1="376" y1="172" x2="472" y2="172" stroke="currentColor" stroke-width="1.2" opacity="0.55"/>
+  <text x="350" y="60" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">same case register, three publication schedules</text>
+</svg>
+
+The defence is a release register rather than a cleverer method: one record per published product,
+carrying the source extract, the geography, the period, the strata, and the control applied. Before
+any new release, the register is queried for products that overlap it on the same cases, and the
+disclosure review is run against the *union*, not against the new product alone. Under differential
+privacy this is formalised as budget composition and the arithmetic is explicit; under the other
+three families there is no arithmetic, so the register and a human reviewer are the whole of the
+control.
+
+Two practical rules follow. Keep the register even for products that were exempt from review, since
+an exempt product still constrains what a later one may disclose. And treat a change of geography
+between releases of the same series as a new product rather than a continuation: a series that
+publishes by tract for three years and by ZIP thereafter has released two different aggregations of
+the same people, which is exactly the situation the intersection above depends on.
+
 ## Upstream and Downstream Connections
 
 Disclosure control does not begin at masking and it does not end at a file. **Upstream**, the raw geocodes arrive from an ingestion layer whose de-identification rules are already defined by the governing compliance policy — HIPAA Safe Harbor's prohibition on retaining fine geography for small populations, GDPR's data-minimization mandate to discard precise coordinates once an aggregate is assigned. Those rules set the policy this section enforces; the routing gate above is where they become executable assertions rather than documentation. If ingestion already coarsened geography to Safe Harbor limits, the disclosure budget you have left to spend is smaller, and the method choice must account for it.
 
 **Downstream**, the released product is consumed by exactly the analyses this site documents elsewhere. A masked point layer feeds point-pattern cluster detection; a suppressed rate map feeds the autocorrelation and hotspot methods in [disease clustering and spatial statistical modeling](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/). This coupling is the reason masking cannot be evaluated in isolation: a displacement large enough to guarantee $k$-anonymity but small enough to preserve a real cluster is the target, and only a downstream cluster test tells you whether the pattern survived. The provenance record threads both directions — the same policy hash that ingestion stamped, that disclosure control enforced, and that the published statistic carries, is what lets a reviewer reconcile the whole chain after the fact.
+
+### Who signs, and what they are signing
+
+Disclosure control fails as often through unclear authority as through weak method. A release that
+three people each believed somebody else had reviewed is the classic case, and it is prevented by
+naming a single accountable approver per product rather than a committee. That person is signing a
+specific claim: that the control applied is adequate for this data, at this geography, given
+everything else already published from the same register. They cannot make that claim without the
+release register, which is why the register is a precondition for the signature rather than a
+record of it.
 
 ## Production Implementation Checklist
 

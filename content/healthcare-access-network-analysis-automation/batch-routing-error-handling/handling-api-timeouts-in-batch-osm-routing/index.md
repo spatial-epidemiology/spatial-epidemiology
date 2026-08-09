@@ -19,6 +19,7 @@ The decision logic that routes each engine response to one of three terminal out
 <svg viewBox="0 0 660 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision flow classifying each OSM routing response as recoverable, terminal, or successful" style="width:100%;max-width:660px;display:block;margin:1.5rem auto">
   <title>Routing Response Classification &amp; Circuit Breaker</title>
   <desc>A decision flowchart. A routing response enters a status-code classifier. Network timeout, 429, 502 or 504 responses are recoverable: they pass to a circuit-breaker check that compares consecutive failures against a threshold. Below the threshold, the request is retried with exponential backoff and jitter and re-enters the classifier; at or above the threshold the circuit opens and the chunk is flagged for fallback. Status 400, 404 or an invalid geometry is a terminal failure that logs and flags the chunk for manual review. A 200 response with a valid durations matrix passes spatial validation and is appended to the results set.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="cf-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -89,6 +90,7 @@ A single OD chunk flows through the retry layer, which classifies failures and r
 <svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Retry sequence for handling API timeouts in batch OSM routing" style="width:100%;max-width:640px;display:block;margin:1.5rem auto">
   <title>Batch Routing Retry Sequence</title>
   <desc>A sequence diagram with three participants — Pipeline, Retry layer and Routing engine — shown as lifelines. The Pipeline submits an origin-destination chunk to the Retry layer. The Retry layer sends a Table API request (attempt 1) to the Routing engine, which returns a 504 Gateway Timeout. After exponential backoff with jitter, the Retry layer sends attempt 2, the engine returns 200 OK with a durations matrix, and the Retry layer returns a validated travel-time matrix to the Pipeline.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -286,6 +288,34 @@ if got < expected:
 ```
 
 Missing routes must be carried forward as explicit nulls — never zero, never imputed — so the gap propagates honestly into the accessibility surface instead of masquerading as inaccessibility.
+
+Retry policy is where well-meaning code makes an overloaded service worse. The three common
+policies diverge sharply once a service is already struggling:
+
+<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Request volume over time under immediate retry, fixed-interval retry and exponential backoff with jitter after a service degradation" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>Three Retry Policies Meeting the Same Degradation</title>
+  <desc>Request volume against time after a routing service begins to degrade at the marked point. Under immediate retry, volume spikes far above the normal rate and stays there, keeping the service down. Under fixed-interval retry, volume settles into a repeating pulse that re-synchronises every client onto the same instants. Under exponential backoff with jitter, volume decays smoothly and spreads, letting the service recover and returning to normal once it does.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">What each retry policy does to a service that is already struggling</text>
+  <line x1="70" y1="250" x2="70" y2="56" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="70" y1="250" x2="632" y2="250" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="42" y="155" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" transform="rotate(-90 42 155)">requests/s</text>
+  <line x1="70" y1="214" x2="626" y2="214" stroke="currentColor" stroke-width="1" opacity="0.25" stroke-dasharray="4 4"/>
+  <text x="636" y="218" text-anchor="end" font-size="8.5" fill="currentColor" opacity="0.7">normal</text>
+  <line x1="170" y1="250" x2="170" y2="56" stroke="currentColor" stroke-width="1.3" opacity="0.5" stroke-dasharray="5 3"/>
+  <text x="176" y="66" font-size="9" font-weight="700" fill="currentColor" opacity="0.85">service degrades</text>
+  <path d="M70,214 L170,214 L182,76 L240,68 L320,70 L420,72 L520,70 L620,72" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <text x="410" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">immediate retry &#8212; the service never recovers</text>
+  <path d="M70,214 L170,214 L180,120 L200,206 L230,124 L250,206 L280,126 L300,206 L330,128 L350,206 L380,130 L400,206 L430,132 L450,206 L480,134 L500,206 L530,136 L550,206 L580,138 L620,206" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.6"/>
+  <text x="520" y="160" text-anchor="end" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">fixed interval &#8212; clients re-synchronise</text>
+  <path d="M70,214 L170,214 L184,150 L210,176 L246,194 L292,204 L346,210 L410,213 L490,214 L620,214" fill="none" stroke="currentColor" stroke-width="2.2" opacity="0.85" stroke-dasharray="7 4"/>
+  <text x="300" y="240" font-size="9.5" font-weight="700" fill="currentColor">exponential backoff + jitter &#8212; decays and spreads</text>
+  <text x="70" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">t&#8320;</text>
+  <text x="350" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">+60 s</text>
+  <text x="620" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">+120 s</text>
+  <text x="330" y="296" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Jitter is not a refinement of backoff &#8212; without it, backoff produces the middle curve</text>
+  <text x="330" y="312" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">because every client that failed at the same instant retries at the same instant</text>
+</svg>
 
 ## Compliance Notes
 

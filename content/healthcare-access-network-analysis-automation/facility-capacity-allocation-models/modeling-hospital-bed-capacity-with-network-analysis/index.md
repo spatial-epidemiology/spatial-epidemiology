@@ -20,6 +20,7 @@ The technique below replaces the distance lookup with a routing graph whose term
 <svg viewBox="0 0 760 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Data-flow diagram of impedance-weighted bed-capacity routing" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Impedance-Weighted Bed-Capacity Routing</title>
   <desc>Three inputs — de-identified patient origins, the projected road graph, and a live bed-occupancy feed — converge on an impedance-weighted shortest-path router. When a facility reaches or exceeds 85 percent occupancy its incoming edges are penalized by the impedance multiplier, so demand spills from the saturated hospital to the next reachable hospital that still has headroom.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="bcra" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -73,6 +74,29 @@ The technique below replaces the distance lookup with a routing graph whose term
   <text x="375" y="322" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">RUN_MANIFEST</text>
   <text x="375" y="338" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">snapshot hash &#183; CRS &#183; diversion params</text>
   <text x="380" y="372" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.65">Capacity enters the cost function, so saturated facilities divert demand to the next reachable hospital</text>
+</svg>
+
+Bed capacity is not a property of a hospital in isolation. It is a property of the hospital together
+with the network that reaches it, and the two can disagree badly:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two hospitals with identical bed counts but very different network-reachable catchment populations" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Two Hospitals, Same Beds, Different Capacity</title>
+  <desc>Two hospitals each licensed for 180 beds. The first sits at a motorway junction and its 45-minute network catchment reaches 410,000 residents, giving 0.44 beds per thousand. The second sits behind a single mountain road and its 45-minute catchment reaches 96,000 residents, giving 1.88 beds per thousand. The licensed bed count is identical; the effective capacity per head of the population that can actually reach it differs more than fourfold.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">180 licensed beds is not a capacity figure until the network says who can reach them</text>
+  <path d="M170,150 m-100,0 a100,72 0 1,0 200,0 a100,72 0 1,0 -200,0" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.7" opacity="0.75"/>
+  <path d="M530,150 m-52,0 a52,44 0 1,0 104,0 a52,44 0 1,0 -104,0" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.7" opacity="0.75"/>
+  <path d="M40,150 L300,150 M170,78 L170,222 M92,98 L248,202" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
+  <path d="M478,150 L582,150" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
+  <rect x="158" y="140" width="24" height="20" rx="3" fill="currentColor" opacity="0.9"/>
+  <rect x="518" y="140" width="24" height="20" rx="3" fill="currentColor" opacity="0.9"/>
+  <text x="170" y="60" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Regional General</text>
+  <text x="530" y="60" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Valley Memorial</text>
+  <text x="170" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">180 beds &#183; 410,000 reachable</text>
+  <text x="170" y="264" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.8">0.44 beds per 1,000</text>
+  <text x="530" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">180 beds &#183; 96,000 reachable</text>
+  <text x="530" y="264" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.8">1.88 beds per 1,000</text>
+  <text x="350" y="290" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">A bed-count table ranks these two identically; a network-constrained model does not</text>
 </svg>
 
 ## Prerequisites
@@ -246,6 +270,40 @@ assert not missing, f"{len(missing)} edges missing travel_time; run ox.add_edge_
 ```
 
 Before deployment, audit assignments for spatial bias: compute a Two-Step Floating Catchment Area or weighted travel-time accessibility score across demographic strata and confirm the diversion logic does not concentrate longer travel times in any single group. That equity audit is the subject of [Spatial Equity Index Calculation](https://www.spatial-epidemiology.org/healthcare-access-network-analysis-automation/spatial-equity-index-calculation/).
+
+The output of a capacity model is only defensible if a reader can see which of its inputs did the
+work, because the three inputs move the answer by very different amounts:
+
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tornado chart of how much each model input changes the resulting beds-per-thousand figure when varied across its plausible range" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>Which Input Actually Moves the Capacity Estimate</title>
+  <desc>A tornado chart showing how far the beds-per-thousand estimate moves when each input is varied across its plausible range. The catchment time threshold moves it most, from minus thirty-one to plus twenty-eight percent. The impedance speed assumptions move it from minus fourteen to plus sixteen percent. The licensed bed count itself, which is the only input recorded exactly, moves it barely at all, from minus three to plus three percent. The two inputs that dominate are both modelling choices rather than measurements.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The two inputs that dominate are both assumptions, not measurements</text>
+  <line x1="350" y1="60" x2="350" y2="236" stroke="currentColor" stroke-width="1.4" opacity="0.6" stroke-dasharray="4 3"/>
+  <text x="16" y="94" font-size="10" font-weight="700" fill="currentColor">Catchment threshold</text>
+  <text x="16" y="108" font-size="8.5" fill="currentColor" opacity="0.7">30 min &#8596; 60 min</text>
+  <rect x="195" y="76" width="155" height="30" rx="4" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <rect x="350" y="76" width="140" height="30" rx="4" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="180" y="96" text-anchor="end" font-size="9" font-weight="700" fill="currentColor">&#8722;31%</text>
+  <text x="502" y="96" font-size="9" font-weight="700" fill="currentColor">+28%</text>
+  <text x="16" y="154" font-size="10" font-weight="700" fill="currentColor">Impedance speeds</text>
+  <text x="16" y="168" font-size="8.5" fill="currentColor" opacity="0.7">posted &#8596; observed</text>
+  <rect x="280" y="136" width="70" height="30" rx="4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.1" opacity="0.7"/>
+  <rect x="350" y="136" width="80" height="30" rx="4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.1" opacity="0.7"/>
+  <text x="266" y="156" text-anchor="end" font-size="9" font-weight="700" fill="currentColor">&#8722;14%</text>
+  <text x="442" y="156" font-size="9" font-weight="700" fill="currentColor">+16%</text>
+  <text x="16" y="214" font-size="10" font-weight="700" fill="currentColor">Licensed bed count</text>
+  <text x="16" y="228" font-size="8.5" fill="currentColor" opacity="0.7">the only exact input</text>
+  <rect x="335" y="196" width="15" height="30" rx="3" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <rect x="350" y="196" width="15" height="30" rx="3" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <text x="321" y="216" text-anchor="end" font-size="9" font-weight="700" fill="currentColor">&#8722;3%</text>
+  <text x="377" y="216" font-size="9" font-weight="700" fill="currentColor">+3%</text>
+  <line x1="150" y1="236" x2="560" y2="236" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="195" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">&#8722;30%</text>
+  <text x="350" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">baseline</text>
+  <text x="490" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">+30%</text>
+  <text x="330" y="278" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Publish the threshold and the speed profile beside the estimate, or the estimate is unfalsifiable</text>
+</svg>
 
 ## Compliance Notes
 

@@ -29,6 +29,7 @@ A robust workflow runs the global test first, then drills into local clusters on
 <svg viewBox="0 0 560 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Global and Local Moran's I implementation decision flow" style="width:100%;max-width:560px;display:block;margin:1.5rem auto">
   <title>Global-to-Local Moran's I Workflow</title>
   <desc>A vertical decision flow: row-standardized weights W feed Global Moran's I with permutation inference; if global autocorrelation is not significant, report a dispersed or random pattern; if significant, run Local Moran's I (LISA), classify HH, LL, HL and LH clusters, then apply FDR correction and audit export.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -175,6 +176,7 @@ When the global gate passes, each unit is placed on the Moran scatterplot by its
 <svg viewBox="0 0 540 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moran scatterplot quadrant classification for Local Moran's I (LISA)" style="width:100%;max-width:540px;display:block;margin:1.5rem auto">
   <title>LISA Quadrant Classification</title>
   <desc>A Moran scatterplot with two axes: the horizontal axis is the unit's standardized value z (low to high) and the vertical axis is the spatially lagged neighbor mean Wz (low to high). The crossing axes divide the plane into four quadrants. Upper-right is High-High, a hotspot where a high unit is surrounded by high neighbors. Lower-left is Low-Low, a coldspot where a low unit is surrounded by low neighbors. Lower-right is High-Low, a spatial outlier where a high unit is surrounded by low neighbors. Upper-left is Low-High, a spatial outlier where a low unit is surrounded by high neighbors. The diagonal trend line indicates positive spatial autocorrelation.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="axarr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -234,6 +236,94 @@ Pathogen-specific LISA workflows — including integration with temporal inciden
 - **Significance threshold and FDR.** Set a documented `fdr_alpha` (typically 0.05) and apply Benjamini-Hochberg across all local p-values. Report both the raw and FDR-adjusted p-values; never map units on raw pseudo p-values alone.
 - **Seed.** Pin the permutation seed so z-scores, p-values, and classifications are byte-identical across reruns and compute environments.
 
+A global statistic is a single number summarising an entire map, and a single number cannot
+distinguish between arrangements that are epidemiologically very different:
+
+<svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two tract maps with an identical global Moran's I but completely different local structure" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Two Maps, One Global Moran's I</title>
+  <desc>Two six-by-five tract grids. The left grid has a single compact block of high-rate tracts in the upper right. The right grid has two separate high-rate blocks in opposite corners. Both produce a global Moran's I of 0.31 with a pseudo p-value of 0.001, because both are equally clustered on average. The global statistic cannot tell an outbreak with one focus from an outbreak with two, which is the whole reason the local decomposition exists.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The same global I, two different outbreaks</text>
+  <text x="142" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">one focus</text>
+  <text x="502" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">two foci</text>
+  <rect x="40" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="74" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="108" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="142" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="176" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="210" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="40" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="74" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="108" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="142" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="176" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="210" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="40" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="74" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="108" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="142" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="176" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="210" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="40" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="74" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="108" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="142" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="176" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="210" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="40" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="74" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="108" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="142" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="176" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="210" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="400" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="434" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="468" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="502" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="536" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="570" y="80" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="400" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="434" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="468" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="502" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="536" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="570" y="114" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="400" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="434" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="468" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="502" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="536" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="570" y="148" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="400" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="434" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="468" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="502" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="536" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="570" y="182" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="400" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="434" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="468" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="502" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="536" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="570" y="216" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <text x="142" y="272" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">I = 0.31, p = 0.001</text>
+  <text x="502" y="272" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">I = 0.31, p = 0.001</text>
+  <text x="142" y="290" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">one investigation</text>
+  <text x="502" y="290" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">two investigations, possibly unrelated</text>
+  <text x="350" y="312" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Report the global test as context and the local decomposition as the finding &#8212; never the reverse</text>
+</svg>
+
+This is the precise reason the workflow computes the global statistic first and then decomposes it,
+rather than treating a significant global I as the answer. The global test establishes that the map
+is not random; it says nothing about how many distinct excesses there are, where they sit, or
+whether they are the same phenomenon. Two agencies handed the two maps above would mount very
+different responses, and the number in their reports would be identical.
+
+The corollary matters for reporting. A surveillance summary that quotes only the global I and its
+p-value has told the reader that structure exists and withheld every operational detail about it.
+Quote the global statistic to establish that the local results are not an artefact of scanning a
+random map, then let the local layer carry the finding.
+
 ## Edge Cases & Failure Modes
 
 - **Island polygons (zero neighbors).** Contiguity weights leave coastal or detached units with no neighbors; their LISA statistic is undefined. Log the offending IDs and apply a domain-justified fallback — nearest-neighbor injection or an explicit exclusion flag — rather than dropping them silently, which biases the surface.
@@ -250,6 +340,21 @@ Government and inter-agency deployments require that any published cluster be re
 - **Configuration logging.** Record weights type, transform, permutation count, `seed`, `fdr_alpha`, CRS EPSG code, temporal window, and aggregation method in a metadata registry. Hash the input geometry file and the configuration block with SHA-256 and attach both hashes to every output.
 - **Output schema.** Emit explicit, documented columns — `lisa_I`, `lisa_p_raw`, `lisa_p_fdr`, `lisa_significant`, `lisa_class` — alongside the stable ID, and write ISO 19115 lineage metadata (projection, source, processing steps) with the file. Prefer serialization formats covered in [Spatial Data Types & Formats](https://www.spatial-epidemiology.org/spatial-epidemiology-fundamentals-data-standards/spatial-data-types-formats/) so provenance survives interagency handoff.
 - **Environment pinning.** Deploy via containers with pinned `geopandas`, `libpysal`, `esda`, and GDAL versions to prevent silent statistical drift across dependency updates.
+
+### What to keep from a run, beyond the statistic
+
+The outputs worth persisting from a Moran's I run are wider than the coefficient and its p-value.
+Keep the spatial lag vector itself: it is the quantity the statistic is computed from, it is what a
+Moran scatterplot is drawn from, and having it on disk means a later question about a specific unit
+can be answered without recomputing the whole analysis. Keep the permutation distribution's summary
+statistics as well — its mean and standard deviation — because a pseudo p-value quoted without them
+cannot be checked for the pathologies that make it unreliable, such as a null distribution that is
+strongly skewed by a handful of high-leverage units.
+
+Finally, keep the number of units that entered the computation and the number that were present in
+the input frame. Those two numbers are equal in a healthy run and diverge silently whenever the
+weights graph has dropped something. Recording both turns an invisible failure into a one-line
+diagnostic that any reviewer can check at a glance.
 
 ## Production Readiness Checklist
 

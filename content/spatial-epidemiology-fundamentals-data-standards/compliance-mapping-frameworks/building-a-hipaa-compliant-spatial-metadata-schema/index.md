@@ -19,6 +19,7 @@ The fix is to treat spatial metadata as a first-class, version-controlled data p
 <svg viewBox="0 0 640 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lifecycle of a HIPAA-compliant spatial asset from ingest through validation gate to certified export" style="width:100%;max-width:640px;display:block;margin:1.5rem auto">
   <title>HIPAA Spatial Metadata Lifecycle and Validation Gate</title>
   <desc>A spatial asset moves top to bottom: ingest of patient-level coordinates, de-identification by Safe Harbor, spatial aggregation, or coordinate jitter, then a controlled-vocabulary metadata schema is attached recording method, aggregation unit, boundary vintage, precision, CRS authority and audit hash. A validation gate runs three checks — JSON Schema, CRS alignment, and audit-hash match — and either emits a certified export or, on any failure, rejects the asset and writes an audit-log line.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="hm-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -85,6 +86,39 @@ The schema extends the structural slots of ISO 19115-2 and FGDC CSDGM but replac
 - `crs_authority`: a valid EPSG code string (e.g. `"EPSG:4326"`)
 - `audit_hash`: SHA-256 digest of the processing-pipeline configuration
 - `processing_timestamp`, `operator_id`, `compliance_certification_status`
+
+Before writing the validator it helps to see the whole record at once, because its four blocks
+answer four different reviewer questions and each block is useless without the others:
+
+<svg viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The spatial metadata record laid out as four field groups: identity, geometry, de-identification and provenance" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Anatomy of the Spatial Metadata Record</title>
+  <desc>One JSON record drawn as an outer card containing four field groups. Identity holds dataset_id, publisher and release_date. Geometry holds aggregation_unit, crs_authority_code and min_population_observed. De-identification holds method, precision_places and k_threshold. Provenance holds config_sha256, code_version and approver. Each group answers a different reviewer question: what is this, what shape is it, what was done to it, and who can be held to it.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">One record, four reviewer questions</text>
+  <rect x="30" y="40" width="640" height="256" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-width="1.6" opacity="0.5"/>
+  <text x="350" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.8">spatial_metadata.json</text>
+  <rect x="48" y="74" width="292" height="100" rx="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.45"/>
+  <text x="64" y="96" font-size="10.5" font-weight="700" fill="currentColor">Identity &#8212; what is this?</text>
+  <text x="64" y="118" font-size="9" fill="currentColor" opacity="0.8">dataset_id</text>
+  <text x="64" y="136" font-size="9" fill="currentColor" opacity="0.8">publisher</text>
+  <text x="64" y="154" font-size="9" fill="currentColor" opacity="0.8">release_date</text>
+  <rect x="360" y="74" width="292" height="100" rx="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.45"/>
+  <text x="376" y="96" font-size="10.5" font-weight="700" fill="currentColor">Geometry &#8212; what shape?</text>
+  <text x="376" y="118" font-size="9" fill="currentColor" opacity="0.8">aggregation_unit</text>
+  <text x="376" y="136" font-size="9" fill="currentColor" opacity="0.8">crs_authority_code</text>
+  <text x="376" y="154" font-size="9" fill="currentColor" opacity="0.8">min_population_observed</text>
+  <rect x="48" y="184" width="292" height="100" rx="7" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.6" opacity="0.6"/>
+  <text x="64" y="206" font-size="10.5" font-weight="700" fill="currentColor">De-identification &#8212; what was done?</text>
+  <text x="64" y="228" font-size="9" fill="currentColor" opacity="0.8">method (controlled vocabulary)</text>
+  <text x="64" y="246" font-size="9" fill="currentColor" opacity="0.8">precision_places</text>
+  <text x="64" y="264" font-size="9" fill="currentColor" opacity="0.8">k_threshold</text>
+  <rect x="360" y="184" width="292" height="100" rx="7" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.6" opacity="0.6"/>
+  <text x="376" y="206" font-size="10.5" font-weight="700" fill="currentColor">Provenance &#8212; who answers for it?</text>
+  <text x="376" y="228" font-size="9" fill="currentColor" opacity="0.8">config_sha256</text>
+  <text x="376" y="246" font-size="9" fill="currentColor" opacity="0.8">code_version</text>
+  <text x="376" y="264" font-size="9" fill="currentColor" opacity="0.8">approver</text>
+  <text x="350" y="318" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.7">Drop any one block and the other three stop being evidence &#8212; the record is only defensible whole</text>
+</svg>
 
 ## Prerequisites
 
@@ -232,6 +266,40 @@ Three failure modes recur in production public health data; each surfaces as a s
 - **CRS round-trip ambiguity.** `pyproj.CRS.from_epsg(gdf.crs.to_epsg())` returns `None` for a custom or compound CRS that has no clean EPSG code (common when state-plane data is mixed with WGS84). The `to_epsg()` call returns `None` and `from_epsg(None)` raises — treat that as a hard reject, not a warning, because an unresolvable authority means the `coordinate_precision` field has no fixed physical meaning.
 
 - **ZIP3 threshold left unevaluated.** The most dangerous case is `"applied": false` slipping through on a ZIP3 dataset. The guard in `enforce_hipaa_metadata` raises `ZIP3 retained without a >=20,000 population check`, which is the line a reviewer should grep audit logs for. Hardcoding `threshold_value: 20000` without recording `demographic_vintage` is also rejected by the schema's `required` list — the vintage is mandatory precisely because the same ZIP3 can cross the 20,000 line between decennial and ACS estimates.
+
+The record earns its keep in one specific situation: a reviewer arriving months later with a
+published layer and a question. Every field above exists so that the walk backwards terminates:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A reviewer walking backwards from a published layer through the metadata record, configuration hash, source extract and collection authority" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Reviewer's Walk Backwards From a Published Layer</title>
+  <desc>A horizontal spine with five stations read from right to left. Starting at the published layer, the reviewer moves to the attached metadata record, then to the configuration hash that identifies the exact parameters, then to the source extract those parameters were applied to, and finally to the collection authority under which the source was gathered. Each hop is answered by a specific field of the record, and a missing field ends the walk with an unanswerable question.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <defs>
+    <marker id="rev-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">A reviewer reads the pipeline backwards</text>
+  <text x="350" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">each hop is answered by one field; a missing field ends the walk</text>
+  <line x1="632" y1="150" x2="72" y2="150" stroke="currentColor" stroke-width="1.6" opacity="0.55" marker-end="url(#rev-arr)"/>
+  <circle cx="620" cy="150" r="8" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6"/>
+  <circle cx="490" cy="150" r="8" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6"/>
+  <circle cx="360" cy="150" r="8" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6"/>
+  <circle cx="230" cy="150" r="8" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6"/>
+  <circle cx="100" cy="150" r="8" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6"/>
+  <text x="620" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Published layer</text>
+  <text x="620" y="102" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.72">the artefact in hand</text>
+  <text x="490" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Metadata record</text>
+  <text x="490" y="198" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.72">dataset_id, method</text>
+  <text x="360" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Config hash</text>
+  <text x="360" y="102" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.72">config_sha256</text>
+  <text x="230" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Source extract</text>
+  <text x="230" y="198" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.72">code_version, run date</text>
+  <text x="100" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Authority</text>
+  <text x="100" y="102" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.72">approver, statute</text>
+  <text x="350" y="248" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">&#8220;Why is this cell suppressed?&#8221; is answerable in four hops &#8212; or not at all</text>
+  <text x="350" y="272" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.62">The schema exists to make the fourth hop land on a name and a date, not on a shrug</text>
+</svg>
 
 ## Compliance Notes
 

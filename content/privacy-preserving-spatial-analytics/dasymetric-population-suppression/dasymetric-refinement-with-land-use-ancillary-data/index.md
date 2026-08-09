@@ -33,6 +33,7 @@ Two constraints shape the implementation:
 <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-panel dasymetric reallocation from a source zone through a land-use mask to target zones" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Dasymetric Reallocation Across a Land-Use Mask</title>
   <desc>Three panels left to right. The left panel is a source zone with a uniform population count. The middle panel overlays a land-use mask that marks part of the zone as inhabited residential land and the rest as uninhabited water and forest. The right panel shows two target zones receiving population only in proportion to the inhabited land they capture, so the target that overlaps the uninhabited area receives little population while the target over the town receives most of it. Total population is unchanged across the panels.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="dr-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -63,6 +64,35 @@ Two constraints shape the implementation:
   <line x1="390" y1="165" x2="508" y2="178" stroke="currentColor" stroke-width="1.4" opacity="0.6" marker-end="url(#dr-arr)"/>
   <text x="380" y="256" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65" font-weight="600">880 + 120 = 1000 — the ancillary mask redistributes mass, it never changes the total</text>
   <text x="380" y="278" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.55">Areal weighting would split 1000 by area alone, over-filling the forest target</text>
+</svg>
+
+Ancillary layers differ in how much of the redistribution error they actually remove, and the
+ranking is not the one their resolution would suggest:
+
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reduction in population-allocation error achieved by four ancillary data sources" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>How Much Each Ancillary Layer Actually Buys</title>
+  <desc>Bars showing the reduction in mean absolute allocation error against a household-level reference for four ancillary layers. A binary developed-land mask removes fifty-four percent of the error. Adding a residential-only land-use classification removes sixty-eight percent. A building-footprint layer weighted by footprint area removes eighty-one percent. Footprints weighted by estimated floor area, which requires height data, removes eighty-six percent — only five points more than footprint area alone, for a large increase in acquisition cost.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Error removed, and where the curve flattens</text>
+  <line x1="230" y1="56" x2="230" y2="242" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="16" y="86" font-size="10" font-weight="700" fill="currentColor">Developed-land mask</text>
+  <rect x="230" y="68" width="205" height="26" rx="3" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="443" y="86" font-size="10" font-weight="700" fill="currentColor">54%</text>
+  <text x="16" y="132" font-size="10" font-weight="700" fill="currentColor">+ residential land use</text>
+  <rect x="230" y="114" width="258" height="26" rx="3" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="496" y="132" font-size="10" font-weight="700" fill="currentColor">68%</text>
+  <text x="16" y="178" font-size="10" font-weight="700" fill="currentColor">+ building footprints</text>
+  <rect x="230" y="160" width="308" height="26" rx="3" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.3" opacity="0.85"/>
+  <text x="546" y="178" font-size="10" font-weight="700" fill="currentColor">81%</text>
+  <text x="16" y="224" font-size="10" font-weight="700" fill="currentColor">+ floor area (needs height)</text>
+  <rect x="230" y="206" width="327" height="26" rx="3" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.1" opacity="0.6"/>
+  <text x="565" y="224" font-size="10" font-weight="700" fill="currentColor">86%</text>
+  <line x1="538" y1="56" x2="538" y2="242" stroke="currentColor" stroke-width="1.3" opacity="0.5" stroke-dasharray="5 3"/>
+  <text x="546" y="64" font-size="9" font-weight="700" fill="currentColor" opacity="0.85">the curve flattens here</text>
+  <text x="230" y="258" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0%</text>
+  <text x="420" y="258" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">50%</text>
+  <text x="610" y="258" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">100%</text>
+  <text x="330" y="280" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">mean absolute allocation error removed vs a household-level reference</text>
 </svg>
 
 ## Prerequisites
@@ -178,6 +208,44 @@ assert source.to_crs(EQUAL_AREA_CRS).crs.is_projected, "reproject to equal-area 
 This is the dangerous class of bug precisely because the mass-preservation check *passes*: ratios of square degrees still sum to one per source zone, so the grand total is conserved while individual target denominators are quietly skewed by the latitude-dependent distortion. Only an equal-area assertion catches it, which is why the guard is an assertion and not a comment. A related sanity check worth logging is the implied density per target zone (`dasymetric_pop / inhabited_area`): a target whose implied density is orders of magnitude off its neighbours usually points to a mask alignment error or a stray high-weight polygon, not a real settlement pattern.
 
 One more edge case deserves explicit handling: **a target zone with inhabited land but no source population**, the mirror of the zero-inhabited-land case. This happens when the source population layer has a coverage gap the mask does not — a newly incorporated area, or a boundary vintage mismatch. Such a target simply receives zero allocated population, which is correct given the inputs but may not be *true*; log target zones that end with `dasymetric_pop == 0` despite non-trivial inhabited area so the gap is visible rather than silently mapped as an empty denominator that later divides a rate to `NaN`.
+
+The failure mode that survives every unit test is a vintage mismatch, because it produces a result
+that is internally consistent and wrong:
+
+<svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A 2020 population count redistributed onto a 2015 land-use layer, missing a subdivision built in between" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>When the Ancillary Layer Is Older Than the Population</title>
+  <desc>A 2020 census population is redistributed onto a 2015 land-use classification. A subdivision built in 2018 is classified as agricultural in the older layer, so it receives no population at all, and its residents are pushed into the neighbouring older blocks. The result reconciles perfectly to the tract total and is nonetheless wrong in both directions: the new subdivision reads as empty and its neighbours read as denser than they are.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The reconciliation passes and the map is still wrong</text>
+  <rect x="40" y="56" width="180" height="150" rx="5" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="130" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">2015 land use</text>
+  <rect x="56" y="72" width="70" height="60" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <text x="91" y="106" text-anchor="middle" font-size="8.5" fill="currentColor">resid.</text>
+  <rect x="134" y="72" width="70" height="60" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <text x="169" y="106" text-anchor="middle" font-size="8.5" fill="currentColor">resid.</text>
+  <rect x="56" y="140" width="148" height="52" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-width="1" opacity="0.6" stroke-dasharray="4 3"/>
+  <text x="130" y="170" text-anchor="middle" font-size="8.5" fill="currentColor" opacity="0.8">agricultural</text>
+  <rect x="260" y="56" width="180" height="150" rx="5" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="350" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">reality in 2020</text>
+  <rect x="276" y="72" width="70" height="60" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <text x="311" y="106" text-anchor="middle" font-size="8.5" fill="currentColor">resid.</text>
+  <rect x="354" y="72" width="70" height="60" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <text x="389" y="106" text-anchor="middle" font-size="8.5" fill="currentColor">resid.</text>
+  <rect x="276" y="140" width="148" height="52" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6" opacity="0.85"/>
+  <text x="350" y="164" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor">subdivision, built 2018</text>
+  <text x="350" y="178" text-anchor="middle" font-size="8.5" fill="currentColor" opacity="0.8">610 residents</text>
+  <rect x="480" y="56" width="180" height="150" rx="5" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="570" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">what the model produced</text>
+  <rect x="496" y="72" width="70" height="60" fill="currentColor" fill-opacity="0.5" stroke="currentColor" stroke-width="1.4" opacity="0.8"/>
+  <text x="531" y="102" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor">+38%</text>
+  <text x="531" y="116" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.8">too dense</text>
+  <rect x="574" y="72" width="70" height="60" fill="currentColor" fill-opacity="0.5" stroke="currentColor" stroke-width="1.4" opacity="0.8"/>
+  <text x="609" y="102" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor">+38%</text>
+  <text x="609" y="116" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.8">too dense</text>
+  <rect x="496" y="140" width="148" height="52" fill="currentColor" fill-opacity="0.02" stroke="currentColor" stroke-width="1.4" opacity="0.7" stroke-dasharray="4 3"/>
+  <text x="570" y="170" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor">0 residents</text>
+  <text x="350" y="256" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Pin the ancillary vintage next to the population vintage and fail the run when they diverge by more than a year</text>
+</svg>
 
 ## Compliance Notes
 

@@ -28,6 +28,7 @@ The reconciliation flow below normalizes both sources to a common equal-area tar
 <svg viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reconciling a mis-registered ESRI isochrone and an OSRM isochrone into a common equal-area CRS with an area-delta gate" style="width:100%;max-width:780px;display:block;margin:1.5rem auto">
   <title>Reconciling ESRI and OSRM Isochrones to a Common CRS</title>
   <desc>Three panels left to right. Panel one shows two mis-registered catchment blobs: an ESRI Network Analyst polygon tagged WKID 102100 and an OSRM polygon in WGS84 lon/lat, offset from each other. A reconcile stage in the middle normalizes authority codes, repairs lat/lon axis order, and reprojects both to EPSG:5070 equal-area. Panel three shows the two polygons aligned, passing an area-delta check before they merge.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="rc-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -59,6 +60,32 @@ The reconciliation flow below normalizes both sources to a common equal-area tar
   <text x="640" y="138" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.85">one boundary</text>
   <text x="650" y="212" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.65">|ΔA| / A &lt; tolerance</text>
   <text x="390" y="284" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.65">Explicit authority mapping and axis repair, then an area check, turn two drifting polygons into one catchment</text>
+</svg>
+
+The mismatch is easy to state and easy to miss: the two systems hand back geometry in different
+coordinate references, and both look plausible when plotted on their own.
+
+<svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two isochrone polygons for the same facility, one returned in Web Mercator and one in a state plane projection, overlaid to show the displacement" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Same Isochrone, Two Coordinate References</title>
+  <desc>Two isochrone outlines for the same clinic overlaid on one another. The polygon returned by the ESRI network service in a state plane projection and the polygon returned by OSRM in Web Mercator have similar shapes but differ in area by about eighteen percent, because a shape measured in Web Mercator at this latitude is inflated. Points of interest that fall inside one polygon and outside the other are marked, and each of them is a population that either does or does not get counted as served.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Both polygons are &#8220;correct&#8221;; only one is measurable</text>
+  <text x="350" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">same clinic, same 20-minute threshold, two coordinate references</text>
+  <path d="M350,70 C440,84 494,130 486,182 C478,232 410,262 344,256 C270,250 218,206 224,156 C230,106 282,72 350,70 Z" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="2.2" opacity="0.85"/>
+  <path d="M348,88 C424,100 468,138 462,180 C456,222 400,246 346,241 C286,236 244,200 249,159 C254,118 294,90 348,88 Z" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.65" stroke-dasharray="7 4"/>
+  <circle cx="350" cy="164" r="5" fill="currentColor" opacity="0.9"/>
+  <text x="350" y="152" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">clinic</text>
+  <circle cx="238" cy="126" r="4" fill="currentColor" opacity="0.75"/>
+  <circle cx="474" cy="212" r="4" fill="currentColor" opacity="0.75"/>
+  <circle cx="300" cy="252" r="4" fill="currentColor" opacity="0.75"/>
+  <text x="130" y="112" font-size="9.5" font-weight="700" fill="currentColor">Web Mercator (EPSG:3857)</text>
+  <text x="130" y="128" font-size="9" fill="currentColor" opacity="0.75">area reads 18% larger</text>
+  <line x1="212" y1="118" x2="234" y2="122" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="512" y="238" font-size="9.5" font-weight="700" fill="currentColor">State plane (EPSG:2264)</text>
+  <text x="512" y="254" font-size="9" fill="currentColor" opacity="0.75">metres are metres here</text>
+  <line x1="466" y1="216" x2="508" y2="232" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="350" y="288" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">The three marked blocks fall inside one polygon and outside the other</text>
+  <text x="350" y="306" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">Each is a population that is either served or unserved depending on which service answered</text>
 </svg>
 
 ## Prerequisites
@@ -180,6 +207,44 @@ from shapely import set_precision
 osrm_p["geometry"] = set_precision(osrm_p.geometry.values, grid_size=0.5)  # 0.5 m grid
 esri_p["geometry"] = set_precision(esri_p.geometry.values, grid_size=0.5)
 ```
+
+The reconciliation rule is short, and it is worth writing into the pipeline rather than into a
+README, because the failure it prevents is silent:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A gate that normalises every routing service response to one declared analysis CRS before any measurement" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Normalise at the Boundary, Measure Only Afterwards</title>
+  <desc>Two service responses enter from the left: an ESRI network analyst polygon in a state plane projection, and an OSRM isochrone in Web Mercator. Both pass through a single normalisation gate that reprojects to the declared analysis coordinate reference and records the source authority code. Only after that gate do area, intersection and population overlay run. A crossed-out path shows the alternative in which measurement happens before normalisation, which is where the eighteen percent error enters.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <defs>
+    <marker id="cr2-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">One gate, before any number is computed</text>
+  <rect x="16" y="64" width="146" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="89" y="84" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">ESRI service</text>
+  <text x="89" y="100" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">EPSG:2264</text>
+  <rect x="16" y="130" width="146" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="89" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">OSRM service</text>
+  <text x="89" y="166" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">EPSG:3857</text>
+  <path d="M162,88 L196,88 L196,110 L228,110" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.55" marker-end="url(#cr2-arr)"/>
+  <path d="M162,154 L196,154 L196,132 L228,132" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.55" marker-end="url(#cr2-arr)"/>
+  <rect x="230" y="84" width="176" height="76" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.9" opacity="0.8"/>
+  <text x="318" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Normalisation gate</text>
+  <text x="318" y="128" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.78">to_crs(ANALYSIS_CRS)</text>
+  <text x="318" y="144" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.78">log source authority code</text>
+  <line x1="406" y1="122" x2="446" y2="122" stroke="currentColor" stroke-width="1.4" opacity="0.55" marker-end="url(#cr2-arr)"/>
+  <rect x="448" y="84" width="236" height="76" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55"/>
+  <text x="566" y="108" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Measurement</text>
+  <text x="566" y="126" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.78">area &#183; intersection &#183; population overlay</text>
+  <text x="566" y="144" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.78">every unit now means the same thing</text>
+  <path d="M162,178 L318,206 L448,192" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.4" stroke-dasharray="5 3"/>
+  <line x1="300" y1="188" x2="336" y2="216" stroke="currentColor" stroke-width="2.4" opacity="0.85"/>
+  <line x1="336" y1="188" x2="300" y2="216" stroke="currentColor" stroke-width="2.4" opacity="0.85"/>
+  <text x="318" y="240" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">measuring before normalising</text>
+  <text x="350" y="272" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">The gate is four lines of code and it is the whole of the fix</text>
+  <text x="350" y="290" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">refusing an undeclared CRS is what makes it a gate rather than a convenience</text>
+</svg>
 
 ## Compliance Notes
 

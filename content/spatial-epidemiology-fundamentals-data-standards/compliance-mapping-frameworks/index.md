@@ -5,6 +5,7 @@ This guide is part of the [Spatial Epidemiology Fundamentals & Data Standards](h
 <svg viewBox="0 0 640 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The compliance mapping framework as a governance layer between raw spatial ingestion and analytical routines" style="width:100%;max-width:640px;display:block;margin:1.5rem auto">
   <title>Compliance Framework as a Governance Layer</title>
   <desc>A three-tier stack. The top tier is raw spatial ingestion (case points, boundary polygons, environmental rasters). It flows down into the compliance mapping framework, the governance layer, which holds four responsibilities side by side: field-level metadata, coordinate-reference validation, statistical disclosure control, and an append-only audit trail. Only data that clears that layer flows down to the bottom tier of analytical routines and agency-facing dashboards. A side rail shows the audit trail capturing every approve or reject decision for statutory review.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="gov-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -68,6 +69,7 @@ Every dataset passes through layered compliance gates before it can reach analyt
 <svg viewBox="0 0 620 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Compliance mapping governance decision flow" style="width:100%;max-width:620px;display:block;margin:1.5rem auto">
   <title>Compliance Mapping Governance Flow</title>
   <desc>A vertical governance flow: a raw spatial dataset enters a metadata registry with schema and lineage checks; if it does not meet the disclosure threshold it is suppressed or aggregated for k-anonymity and re-checked; once it does, CRS and topology validation runs; if geometry is invalid or the CRS is not authorized the record is rejected and logged; otherwise it is approved for analysis and dashboards.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -222,6 +224,119 @@ def validate_and_transform(input_path: str, output_path: str, stable_id: str = "
 
 The metadata registry that backs the `stable_id` and controlled vocabularies above is built out in [Building a HIPAA-Compliant Spatial Metadata Schema](https://www.spatial-epidemiology.org/spatial-epidemiology-fundamentals-data-standards/compliance-mapping-frameworks/building-a-hipaa-compliant-spatial-metadata-schema/), which extends ISO 19115-2 and FGDC CSDGM fields so lineage is machine-readable rather than free text. For deployment, wrap each gate in a `pytest` fixture, parameterize the constants via environment variables, and run the suite in CI so a merge is blocked whenever a compliance check fails.
 
+## When the Statutes Disagree
+
+The framework above assumes one rulebook. Real agency pipelines are governed by at least three at
+once, and they do not agree. A county respiratory-surveillance layer that will be published as
+open data, shared with a university partner in the EU, and retained for a state-mandated
+trend series is simultaneously subject to the HIPAA Privacy Rule, the GDPR, and a state public
+health statute that may be both stricter and structurally different from either. The framework's
+value is that it forces the conflict to be resolved once, in code, rather than re-litigated by
+whoever happens to run the pipeline that quarter.
+
+<svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison matrix of HIPAA Safe Harbor, GDPR and state public health law across smallest allowed geography, lawful basis, retention clock and decision authority" style="width:100%;max-width:720px;display:block;margin:1.75rem auto">
+  <title>Where the Three Rulebooks Diverge</title>
+  <desc>A comparison matrix with three columns — HIPAA Safe Harbor, GDPR, and state public health law — across four rows. Smallest allowed geography: HIPAA permits a three-digit ZIP when the population exceeds twenty thousand; GDPR sets no fixed floor and requires a risk-based test; state law commonly fixes the floor at census tract or county by statute. Lawful basis: HIPAA requires de-identification or authorization; GDPR relies on public interest in public health; state law relies on a named surveillance mandate. Retention: HIPAA sets no fixed limit; GDPR requires storage limitation with a justified duration; state law usually fixes a schedule of three to seven years. Decision authority: HIPAA the covered entity plus expert determination; GDPR the data protection officer and supervisory authority; state law the state epidemiologist or an institutional review board.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="360" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Three rulebooks, one layer &#8212; the framework has to pick the strictest of each row</text>
+  <text x="255" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" opacity="0.85">HIPAA Safe Harbor</text>
+  <text x="415" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" opacity="0.85">GDPR</text>
+  <text x="575" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" opacity="0.85">State public health law</text>
+  <text x="16" y="103" font-size="10" font-weight="700" fill="currentColor">Smallest geography</text>
+  <text x="16" y="157" font-size="10" font-weight="700" fill="currentColor">Lawful basis</text>
+  <text x="16" y="211" font-size="10" font-weight="700" fill="currentColor">Retention clock</text>
+  <text x="16" y="265" font-size="10" font-weight="700" fill="currentColor">Who signs it off</text>
+  <rect x="180" y="76" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="255" y="95" text-anchor="middle" font-size="9" fill="currentColor">3-digit ZIP only if</text>
+  <text x="255" y="110" text-anchor="middle" font-size="9" fill="currentColor">population &gt; 20,000</text>
+  <rect x="340" y="76" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="415" y="95" text-anchor="middle" font-size="9" fill="currentColor">no fixed floor;</text>
+  <text x="415" y="110" text-anchor="middle" font-size="9" fill="currentColor">risk-based test</text>
+  <rect x="500" y="76" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="575" y="95" text-anchor="middle" font-size="9" fill="currentColor">often tract or county,</text>
+  <text x="575" y="110" text-anchor="middle" font-size="9" fill="currentColor">fixed by statute</text>
+  <rect x="180" y="130" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="255" y="149" text-anchor="middle" font-size="9" fill="currentColor">de-identification</text>
+  <text x="255" y="164" text-anchor="middle" font-size="9" fill="currentColor">or authorization</text>
+  <rect x="340" y="130" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="415" y="149" text-anchor="middle" font-size="9" fill="currentColor">public interest in</text>
+  <text x="415" y="164" text-anchor="middle" font-size="9" fill="currentColor">public health</text>
+  <rect x="500" y="130" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="575" y="149" text-anchor="middle" font-size="9" fill="currentColor">named surveillance</text>
+  <text x="575" y="164" text-anchor="middle" font-size="9" fill="currentColor">mandate</text>
+  <rect x="180" y="184" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="255" y="203" text-anchor="middle" font-size="9" fill="currentColor">no fixed limit;</text>
+  <text x="255" y="218" text-anchor="middle" font-size="9" fill="currentColor">policy-defined</text>
+  <rect x="340" y="184" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="415" y="203" text-anchor="middle" font-size="9" fill="currentColor">storage limitation:</text>
+  <text x="415" y="218" text-anchor="middle" font-size="9" fill="currentColor">justify the duration</text>
+  <rect x="500" y="184" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="575" y="203" text-anchor="middle" font-size="9" fill="currentColor">fixed schedule,</text>
+  <text x="575" y="218" text-anchor="middle" font-size="9" fill="currentColor">commonly 3&#8211;7 years</text>
+  <rect x="180" y="238" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="255" y="257" text-anchor="middle" font-size="9" fill="currentColor">covered entity +</text>
+  <text x="255" y="272" text-anchor="middle" font-size="9" fill="currentColor">expert determination</text>
+  <rect x="340" y="238" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="415" y="257" text-anchor="middle" font-size="9" fill="currentColor">DPO + supervisory</text>
+  <text x="415" y="272" text-anchor="middle" font-size="9" fill="currentColor">authority</text>
+  <rect x="500" y="238" width="150" height="46" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="575" y="257" text-anchor="middle" font-size="9" fill="currentColor">state epidemiologist</text>
+  <text x="575" y="272" text-anchor="middle" font-size="9" fill="currentColor">or IRB</text>
+  <text x="360" y="306" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.7">Resolve each row once, in code &#8212; the binding constraint is rarely the same statute twice</text>
+</svg>
+
+Read that matrix a row at a time rather than a column at a time, because the binding constraint
+moves. On the geography row, state law is usually strictest: a statute that names the census tract
+as the publication floor overrides the fact that Safe Harbor would have permitted a three-digit
+ZIP. On the retention row, the GDPR is usually strictest in spirit but the state schedule is
+strictest in practice, because it fixes a number the framework can actually enforce. On the lawful
+basis row nothing is "strictest" at all — the three regimes ask different questions, and the
+framework's job is to record which basis was claimed under each so that a later reviewer can see
+the reasoning rather than infer it.
+
+The implementation consequence is that the policy object should carry the constraint's *source*
+alongside its value, not just the value. A rule expressed as `min_population: 20000` is
+unauditable a year later; a rule expressed as `min_population: {value: 20000, source:
+"hipaa_safe_harbor_3digit_zip", overridden_by: null}` tells a reviewer which clause it came from
+and lets the resolver report which of the three rulebooks bound the decision. When two sources
+supply the same field, the resolver takes the stricter value and records the loser, so that a
+later relaxation of one statute does not silently loosen the pipeline.
+
+### Precedence is a decision, not a lookup
+
+There is a temptation to encode precedence as a fixed ranking — state law beats HIPAA beats GDPR,
+say — and be done. That is wrong often enough to be dangerous. Precedence depends on the *field*,
+on where the data subjects are, and on where the output will land. A layer derived entirely from
+residents of one US state, published only to a state dashboard, never touches the GDPR. The same
+layer, joined to a cohort recruited through an EU research partner, does. Neither fact is visible
+in the geometry, which is exactly why the dataset registration step must capture jurisdictional
+reach as an explicit input rather than inferring it from the bounding box.
+
+Encode precedence as a per-field resolution function with three possible outcomes: a single
+governing source, a strictest-wins merge across several sources, or an explicit conflict that
+halts the run. The third outcome matters more than it looks. If a state statute *requires*
+retention of identifiable records for seven years and a GDPR storage-limitation assessment
+*requires* deletion at three, no automated merge is defensible, and the correct behaviour is to
+stop and escalate to a named human. A framework that silently picks one has not resolved the
+conflict; it has hidden it, and it has done so in a system whose entire purpose is to be
+reviewable.
+
+### The reach test belongs at registration
+
+Because the applicable rulebooks depend on facts the geometry cannot supply, capture them once,
+at the moment a dataset is registered with the framework, and bind them to the dataset identifier
+for its whole life. Three fields are usually enough: the population whose data it is, the
+jurisdictions the output will be published into, and the legal instrument that authorises the
+collection. Everything downstream — which geographic floor applies, which retention clock starts,
+whose signature closes the release — follows deterministically from those three. Recomputing them
+per run invites drift; asking an analyst to remember them invites the wrong answer under deadline.
+
+The audit payoff is direct. When a reviewer asks why a 2026 release used a tract floor while the
+2024 release of the same series used a ZIP floor, the framework answers from the registration
+record and the resolver log: the state statute changed, the resolver's governing source moved from
+Safe Harbor to state law, and the run that first applied it is identified by hash. That is a
+two-minute answer to a question that otherwise consumes a week of email.
+
 ## Parameter Selection & Tuning
 
 The framework's behavior is governed by a small set of parameters that must be chosen deliberately and version-controlled:
@@ -254,6 +369,20 @@ Defensibility depends on the run being reproducible and the decisions being reco
 - **Provenance for handoff** — the `.metadata.json` sidecar travels with the layer so a receiving agency inherits the full lineage rather than reconstructing it.
 
 Treating compliance as a parameterized, testable component of the data lifecycle removes manual audit overhead while preserving the statistical rigor that high-stakes public health decisions demand.
+
+### Keeping the framework current without re-litigating it
+
+A compliance framework decays in one specific way: the statutes it encodes change, and nothing in
+the code notices. Guard against that with a review cadence attached to each policy source rather
+than to the framework as a whole. A HIPAA-derived rule and a state-statute-derived rule change on
+different schedules and through different mechanisms, so a single annual review of everything either
+arrives too late for one or wastes effort on the other.
+
+Attach a `reviewed_on` date and a named reviewer to each policy source, surface anything past its
+cadence in the pipeline's own health check, and treat an overdue review as a warning on every run
+that consumes it. That converts statutory drift from something discovered during an audit into
+something the pipeline reports about itself, which is the same move the rest of this section makes
+for coordinate references and data vintages.
 
 ## Related Topics
 

@@ -32,6 +32,7 @@ The recoverability failure, and the complementary fix that closes it, is exactly
 <svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of a recoverable single-cell suppression versus a protected complementary suppression in a summed row" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>Recoverable versus Protected Suppression</title>
   <desc>Two rows of cells that sum to a published total. In the top row only one cell is suppressed, so the reader subtracts the visible cells from the total and recovers the hidden value. In the bottom row a second complementary cell is suppressed, so subtracting the visible cells leaves the sum of two unknowns and neither can be recovered.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="sc-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -71,6 +72,36 @@ The recoverability failure, and the complementary fix that closes it, is exactly
   <text x="379" y="272" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">complement</text>
   <text x="360" y="322" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65" font-weight="600">The complement need not be small itself — it only has to leave two unknowns behind the same total</text>
   <text x="360" y="342" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.55">Suppress the smallest visible cell so the least information is withheld</text>
+</svg>
+
+Suppressing the cells below the threshold is the easy half. The half that fails review is the
+complementary suppression needed to stop the margin from giving them back:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A table where one suppressed cell can be recovered by subtracting the visible cells from the published row total, and the secondary suppression that prevents it" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Primary Suppression Alone Recovers the Number It Hid</title>
+  <desc>A four-column table of county case counts with a published row total. On the left, only the cell below the threshold is suppressed; because the other three cells and the row total are all published, subtracting recovers the hidden value exactly. On the right, a second cell has also been suppressed, chosen so that the difference cannot be attributed to either one, and the row total no longer determines a unique value for the suppressed pair.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">A suppressed cell that the margin gives straight back</text>
+  <text x="170" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">primary suppression only</text>
+  <text x="520" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">with complementary suppression</text>
+  <rect x="40" y="72" width="60" height="34" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/><text x="70" y="94" text-anchor="middle" font-size="10" fill="currentColor">18</text>
+  <rect x="100" y="72" width="60" height="34" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/><text x="130" y="94" text-anchor="middle" font-size="10" fill="currentColor">24</text>
+  <rect x="160" y="72" width="60" height="34" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.5" opacity="0.8"/><text x="190" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">&#8212;</text>
+  <rect x="220" y="72" width="60" height="34" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/><text x="250" y="94" text-anchor="middle" font-size="10" fill="currentColor">31</text>
+  <rect x="290" y="72" width="60" height="34" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.75"/><text x="320" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">76</text>
+  <text x="170" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">76 &#8722; 18 &#8722; 24 &#8722; 31 = 3</text>
+  <text x="170" y="150" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">the suppressed cell, recovered exactly</text>
+  <rect x="390" y="72" width="60" height="34" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/><text x="420" y="94" text-anchor="middle" font-size="10" fill="currentColor">18</text>
+  <rect x="450" y="72" width="60" height="34" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5" opacity="0.7"/><text x="480" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">&#8212;</text>
+  <rect x="510" y="72" width="60" height="34" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.5" opacity="0.8"/><text x="540" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">&#8212;</text>
+  <rect x="570" y="72" width="60" height="34" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/><text x="600" y="94" text-anchor="middle" font-size="10" fill="currentColor">31</text>
+  <rect x="640" y="72" width="30" height="34" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.75"/><text x="655" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">76</text>
+  <text x="520" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">76 &#8722; 18 &#8722; 31 = 27, split unknown</text>
+  <text x="520" y="150" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">neither cell is determined by the margin</text>
+  <text x="350" y="192" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">The complementary cell is chosen for its size, not its convenience</text>
+  <text x="350" y="212" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.78">suppressing the smallest neighbour leaves a narrow interval and barely helps</text>
+  <text x="350" y="240" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.78">and every table sharing a margin with this one has to be checked as well</text>
+  <text x="350" y="272" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Suppression is a constraint-satisfaction problem across the whole publication, not a per-cell rule</text>
 </svg>
 
 ## Prerequisites
@@ -188,6 +219,37 @@ frac = gdf["suppressed"].mean()
 if frac > 0.4:
     log.warning("suppressed fraction %.2f exceeds 0.40; consider aggregating geography", frac)
 ```
+
+The cost of suppression is not spread evenly, and knowing where it lands is what lets an agency
+argue for a different control rather than accepting the holes:
+
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Share of tracts suppressed by population size decile, showing suppression concentrated in the smallest and most rural tracts" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>Who Disappears From the Map When You Suppress</title>
+  <desc>Bars showing the share of tracts suppressed in each population decile. In the smallest decile, sixty-one percent of tracts are suppressed; the share falls steadily to two percent in the largest decile. Because the smallest tracts are disproportionately rural and disproportionately those with the highest rates for several conditions, suppression removes data most often from exactly the places a health-equity analysis is about.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Suppression is not distributed evenly across the population</text>
+  <line x1="70" y1="234" x2="70" y2="52" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="70" y1="234" x2="626" y2="234" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="60" y="238" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0%</text>
+  <text x="60" y="147" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">30%</text>
+  <text x="60" y="56" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">60%</text>
+  <rect x="86" y="49" width="42" height="185" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1" opacity="0.8"/>
+  <text x="107" y="43" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">61%</text>
+  <rect x="140" y="94" width="42" height="140" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.75"/>
+  <rect x="194" y="128" width="42" height="106" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.75"/>
+  <rect x="248" y="155" width="42" height="79" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.75"/>
+  <rect x="302" y="176" width="42" height="58" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.75"/>
+  <rect x="356" y="192" width="42" height="42" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.75"/>
+  <rect x="410" y="204" width="42" height="30" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.75"/>
+  <rect x="464" y="213" width="42" height="21" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.75"/>
+  <rect x="518" y="222" width="42" height="12" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.75"/>
+  <rect x="572" y="228" width="42" height="6" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.75"/>
+  <text x="593" y="222" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">2%</text>
+  <text x="107" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">smallest</text>
+  <text x="593" y="252" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">largest</text>
+  <text x="350" y="272" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">tract population decile</text>
+  <text x="330" y="292" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">The rural end of the map goes blank first &#8212; publish the suppression rate by decile alongside the map</text>
+</svg>
 
 ## Compliance Notes
 

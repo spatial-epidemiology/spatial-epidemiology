@@ -22,6 +22,7 @@ There is also a subtler failure the Queen rule was designed to prevent. On a per
 <svg viewBox="0 0 520 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Queen and Rook contiguity neighbors of a center grid cell" style="width:100%;max-width:520px;display:block;margin:1.5rem auto">
   <title>Edge Neighbors versus Vertex Neighbors of a Center Cell</title>
   <desc>A three-by-three grid with the center cell labelled C. The four cells sharing an edge with C — above, below, left, and right, each labelled E — are connected to C by solid lines and are neighbors under both Rook and Queen contiguity. The four diagonal corner cells, each labelled V, touch C only at a single vertex; they are connected by dashed lines and are neighbors only under Queen contiguity. Rook contiguity gives C four neighbors, Queen gives C eight.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <text x="260" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Neighbors of the center cell C</text>
   <text x="260" y="44" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.72">solid = shared edge (E) · dashed = shared vertex only (V)</text>
   <!-- grid cells -->
@@ -60,6 +61,42 @@ There is also a subtler failure the Queen rule was designed to prevent. On a per
   <text x="260" y="396" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">between the two rules lives in those vertex-only neighbors.</text>
   <text x="260" y="420" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity="0.65">On gridded layers Queen doubles interior neighbor counts, reshaping every spatial lag</text>
 </svg>
+
+How much the choice matters is a property of the geography, not of the statistic, and it can be
+estimated before any weights object is built:
+
+<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of the share of units that gain a vertex-only neighbour under Queen contiguity across three geography types" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>How Much the Contiguity Rule Matters, by Geography Type</title>
+  <desc>A bar chart with three bars showing the share of units that gain at least one vertex-only neighbour when moving from Rook to Queen contiguity. Irregular counties: six percent. Census tracts, a mixed layer: twenty-three percent. A regular surveillance grid: ninety percent. The more regular the layer, the more consequential the choice between the two rules becomes.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Units gaining a vertex-only neighbour under Queen</text>
+  <text x="330" y="44" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">the more regular the layer, the more the rule choice moves the statistic</text>
+  <line x1="70" y1="250" x2="70" y2="62" stroke="currentColor" stroke-width="1.4" opacity="0.55"/>
+  <line x1="70" y1="250" x2="620" y2="250" stroke="currentColor" stroke-width="1.4" opacity="0.55"/>
+  <text x="58" y="254" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0%</text>
+  <text x="58" y="164" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">50%</text>
+  <text x="58" y="74" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">100%</text>
+  <line x1="70" y1="160" x2="620" y2="160" stroke="currentColor" stroke-width="1" opacity="0.16" stroke-dasharray="4 4"/>
+  <line x1="70" y1="70" x2="620" y2="70" stroke="currentColor" stroke-width="1" opacity="0.16" stroke-dasharray="4 4"/>
+  <rect x="120" y="239" width="100" height="11" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.3" opacity="0.75"/>
+  <text x="170" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">6%</text>
+  <text x="170" y="272" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Counties</text>
+  <text x="170" y="288" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">irregular, river-cut</text>
+  <rect x="290" y="209" width="100" height="41" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.3" opacity="0.75"/>
+  <text x="340" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">23%</text>
+  <text x="340" y="272" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Census tracts</text>
+  <text x="340" y="288" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">mixed street grid</text>
+  <rect x="460" y="88" width="100" height="162" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.3" opacity="0.75"/>
+  <text x="510" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">90%</text>
+  <text x="510" y="272" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Surveillance grid</text>
+  <text x="510" y="288" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">raster-derived cells</text>
+  <text x="330" y="310" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.68">On a grid the rule is the analysis; on counties it is a footnote &#8212; measure before you argue</text>
+</svg>
+
+Run the cardinality comparison in the code above on your own layer before deciding how much
+scrutiny the choice deserves. If the Queen and Rook means differ by under five percent, record the
+rule and move on. If they differ by more than a third, the rule is a first-order modelling
+decision and belongs in the analysis plan alongside the significance threshold.
 
 ## Prerequisites
 
@@ -178,6 +215,49 @@ INFO Moran's I  Queen=0.183 (p=0.071)  Rook=0.246 (p=0.038)
 ```
 
 Here Rook declares spatial structure at $\alpha = 0.05$ and Queen does not. Neither is "wrong" — they answer different questions. The resolution is to pick the rule *before* seeing the result, on the merits of the geometry, and record that choice, so the decision cannot be reverse-engineered from the p-value you preferred.
+
+Because the two rules can straddle a significance threshold, the decision has to be made from the
+geometry and written down before the statistic is seen:
+
+<svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision tree selecting Queen contiguity, Rook contiguity, or a distance-based family from properties of the layer geometry" style="width:100%;max-width:720px;display:block;margin:1.75rem auto">
+  <title>Choosing the Contiguity Rule From the Geometry</title>
+  <desc>A decision tree beginning at an areal health layer. First question: is the layer near-gridded or raster-derived? If yes, choose Queen contiguity, which closes the diagonal gaps a grid creates. If no, second question: do the shared edges carry the exposure being modelled, such as roads, rivers or commuting corridors? If yes, choose Rook contiguity and record the reason. If no, the contiguity family is the wrong tool and a distance band or k-nearest neighbours graph should be used instead.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <defs>
+    <marker id="cr-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <text x="360" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Pick the rule from the geometry, not from the p-value</text>
+  <rect x="250" y="38" width="220" height="42" rx="7" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+  <text x="360" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Areal health layer</text>
+  <line x1="360" y1="80" x2="360" y2="100" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#cr-arr)"/>
+  <path d="M360,102 L490,146 L360,190 L230,146 Z" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.6"/>
+  <text x="360" y="141" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Near-gridded or</text>
+  <text x="360" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">raster-derived?</text>
+  <line x1="490" y1="146" x2="564" y2="146" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#cr-arr)"/>
+  <text x="527" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.75">YES</text>
+  <rect x="566" y="118" width="140" height="56" rx="7" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.7" opacity="0.8"/>
+  <text x="636" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Queen</text>
+  <text x="636" y="160" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">closes diagonal gaps</text>
+  <line x1="360" y1="190" x2="360" y2="212" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#cr-arr)"/>
+  <text x="372" y="206" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.75">NO</text>
+  <path d="M360,214 L490,258 L360,302 L230,258 Z" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.6"/>
+  <text x="360" y="253" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Shared edges carry</text>
+  <text x="360" y="269" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">the exposure?</text>
+  <line x1="490" y1="258" x2="564" y2="258" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#cr-arr)"/>
+  <text x="527" y="250" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.75">YES</text>
+  <rect x="566" y="230" width="140" height="56" rx="7" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.7" opacity="0.8"/>
+  <text x="636" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Rook</text>
+  <text x="636" y="272" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">edge-only neighbours</text>
+  <line x1="230" y1="258" x2="156" y2="258" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#cr-arr)"/>
+  <text x="193" y="250" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.75">NO</text>
+  <rect x="14" y="230" width="140" height="56" rx="7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.7"/>
+  <text x="84" y="254" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Distance or kNN</text>
+  <text x="84" y="272" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">contiguity is wrong here</text>
+  <text x="360" y="330" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">Whichever branch you land on, the rule and its justification go in the run record</text>
+  <text x="360" y="348" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">before the first Moran's I is computed, not after</text>
+</svg>
 
 ## Compliance Notes
 

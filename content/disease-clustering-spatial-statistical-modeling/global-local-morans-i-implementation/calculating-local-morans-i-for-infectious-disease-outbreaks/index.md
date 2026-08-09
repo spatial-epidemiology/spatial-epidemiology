@@ -19,6 +19,7 @@ The pipeline below addresses each constraint with an explicit gate, so every clu
 <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six-stage Local Moran's I outbreak pipeline with the FDR step annotated as the false-positive control gate" style="width:100%;max-width:880px;display:block;margin:1.5rem auto">
   <title>Audit-ready Local Moran's I (LISA) outbreak pipeline</title>
   <desc>Data flows left to right through six gated stages: ingest and validate (CRS, geometry, and PHI gate), build row-standardized weights (Queen contiguity with a KNN island fallback), compute Moran_Local with 999 permutations, apply Benjamini-Hochberg FDR correction as the false-positive control gate, classify HH, LL, HL, and LH quadrants, and export an audit-ready GeoParquet layer.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="lisa-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -207,6 +208,7 @@ Each significant unit falls into one of four quadrants. `esda` exposes `lisa.q` 
 <svg viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moran scatterplot showing the four LISA quadrants, with High-High emphasized as the outbreak signal" style="width:100%;max-width:680px;display:block;margin:1.5rem auto">
   <title>LISA quadrants on the Moran scatterplot</title>
   <desc>A scatterplot with standardized incidence rate on the x-axis and spatial lag (neighbor-weighted mean) on the y-axis, crossing at the mean origin. The top-right quadrant is High-High and the bottom-left is Low-Low; both sit on the positive-association diagonal and represent spatially coherent clusters. The top-left quadrant is Low-High and the bottom-right is High-Low; both are spatial outliers off the diagonal. The High-High quadrant is shaded and labelled as the operational outbreak signal that a response team acts on first.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="lisa-q-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -311,6 +313,50 @@ logging.info("Significant: raw=%d, FDR=%d (suppressed %d false positives).",
 ```
 
 For very large frames (N > 50k spatial units) the dense permutation step dominates runtime and memory; cap `permutations` at 999, ensure `W` is held sparse (the `libpysal` default), and shard by jurisdiction rather than loading a national layer at once.
+
+One parameter silently caps what the whole analysis can conclude, and it is usually left at its
+library default:
+
+<svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Finest attainable pseudo p-value against permutation count, against the threshold a multiple-testing correction over 800 tracts demands" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Permutation Count Caps the Finest p-Value You Can Report</title>
+  <desc>A rising curve of the finest attainable pseudo p-value, one over m plus one, against the number of permutations. Ninety-nine permutations can resolve no finer than 0.01, nine hundred and ninety-nine reach 0.001, and nine thousand nine hundred and ninety-nine reach 0.0001. A dashed line marks the threshold a false-discovery correction across eight hundred tracts requires, about six point three times ten to the minus five. Only twenty thousand permutations clear it, so any smaller run reports a p-value that is censored by the permutation count rather than by the data.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The default permutation count decides what you are allowed to conclude</text>
+  <text x="350" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">finest attainable pseudo p = 1 / (m + 1)</text>
+  <line x1="90" y1="268" x2="90" y2="100" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="90" y1="268" x2="660" y2="268" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="80" y="254" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0.01</text>
+  <text x="80" y="199" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0.001</text>
+  <text x="80" y="144" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0.0001</text>
+  <line x1="90" y1="128.8" x2="660" y2="128.8" stroke="currentColor" stroke-width="1.5" opacity="0.6" stroke-dasharray="6 4"/>
+  <text x="98" y="121" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">threshold needed for 800 tracts: 6.3 &#215; 10&#8315;&#8309;</text>
+  <path d="M120,250 L220,211.6 L320,195 L420,156.6 L520,140 L620,123.4" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.85"/>
+  <circle cx="120" cy="250" r="5" fill="currentColor" opacity="0.9"/>
+  <circle cx="220" cy="211.6" r="5" fill="currentColor" opacity="0.9"/>
+  <circle cx="320" cy="195" r="5" fill="currentColor" opacity="0.9"/>
+  <circle cx="420" cy="156.6" r="5" fill="currentColor" opacity="0.9"/>
+  <circle cx="520" cy="140" r="5" fill="currentColor" opacity="0.9"/>
+  <circle cx="620" cy="123.4" r="6.5" fill="currentColor" opacity="1"/>
+  <text x="120" y="240" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">0.01</text>
+  <text x="220" y="202" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">0.002</text>
+  <text x="320" y="185" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">0.001</text>
+  <text x="420" y="147" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">0.0002</text>
+  <text x="520" y="164" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">0.0001</text>
+  <text x="620" y="147" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">0.00005</text>
+  <text x="120" y="286" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">99</text>
+  <text x="220" y="286" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">499</text>
+  <text x="320" y="286" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">999</text>
+  <text x="420" y="286" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">4,999</text>
+  <text x="520" y="286" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">9,999</text>
+  <text x="620" y="286" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">19,999</text>
+  <text x="350" y="308" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">permutations m &#8212; below 16,000 the p-value is censored by the run, not by the data</text>
+</svg>
+
+The failure this causes is quiet and one-directional: every tract that should have survived
+correction is reported as non-significant, and nothing in the output distinguishes "not a cluster"
+from "the permutation count could not say". Choose `permutations` from the number of tests and the
+correction you intend to apply, fix the seed, and log both — a run at 999 permutations and a run at
+19,999 are different analyses, not the same analysis at different speeds.
 
 ## Compliance Notes
 

@@ -16,6 +16,7 @@ The diagram below makes the distortion tangible: the *same* "1 km" exposure buff
 <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of a fixed-radius buffer computed in degrees versus a projected metric CRS" style="width:100%;max-width:600px;display:block;margin:1.5rem auto">
   <title>Why a degree-space buffer is not a circle</title>
   <desc>Two panels compare a one-kilometre exposure buffer around a case point. In the geographic CRS (EPSG:4326, degrees) the buffer is squashed into a horizontal ellipse because one degree of longitude is shorter than one degree of latitude at mid-latitudes, so points to the east and west are wrongly excluded and the neighbour graph is biased. In the projected CRS (UTM, metres) the same buffer is a true circle, giving correct distances, neighbours and area.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="crsTick" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L8,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -64,6 +65,7 @@ CRS governance is best expressed as an enforcement gate applied at every ingesti
 <svg viewBox="0 0 600 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coordinate reference system validation decision flow" style="width:100%;max-width:600px;display:block;margin:1.5rem auto">
   <title>CRS Validation Workflow</title>
   <desc>A vertical validation flow for incoming geometry: if no CRS is defined, reject to prevent silent misalignment; if a CRS is defined but not a recognized EPSG code, reject; if recognized, transform to the jurisdiction CRS (UTM or State Plane), validate the datum shift and tolerance, then run distance, buffer and spatial-weights operations.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -233,6 +235,48 @@ transformer = Transformer.from_crs(
 ```
 
 `only_best=True` forces the transform to fail loudly when the high-accuracy grid is not installed, instead of silently degrading to a coarse three-parameter shift — the difference between a defensible 1-meter correction and an undocumented 10-meter one.
+
+The most common projection error in public health mapping is not an exotic datum mismatch but the
+quiet use of Web Mercator for measurement, and its cost is a smooth function of latitude that can
+be read off directly:
+
+<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Curve of the Web Mercator scale factor against latitude, annotated with four United States cities" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>Web Mercator Scale Error Against Latitude</title>
+  <desc>A rising curve showing the Web Mercator scale factor, one over the cosine of latitude, from one at the equator to about 2.9 at seventy degrees north. Four cities are marked: Miami at roughly eleven percent inflation, Chicago at thirty-four percent, Seattle at forty-eight percent, and Anchorage at one hundred and eight percent. A distance measured in Web Mercator at Anchorage is more than twice its true ground length.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">What a Web Mercator distance actually costs</text>
+  <text x="330" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">scale factor = 1 / cos(latitude) &#183; the error is systematic, not random</text>
+  <line x1="80" y1="250" x2="80" y2="56" stroke="currentColor" stroke-width="1.4" opacity="0.55"/>
+  <line x1="80" y1="250" x2="622" y2="250" stroke="currentColor" stroke-width="1.4" opacity="0.55"/>
+  <text x="70" y="254" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">1.0&#215;</text>
+  <text x="70" y="206" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">1.5&#215;</text>
+  <text x="70" y="159" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">2.0&#215;</text>
+  <text x="70" y="111" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">2.5&#215;</text>
+  <text x="70" y="64" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">3.0&#215;</text>
+  <line x1="80" y1="202.5" x2="614" y2="202.5" stroke="currentColor" stroke-width="1" opacity="0.14" stroke-dasharray="4 4"/>
+  <line x1="80" y1="155" x2="614" y2="155" stroke="currentColor" stroke-width="1" opacity="0.14" stroke-dasharray="4 4"/>
+  <line x1="80" y1="107.5" x2="614" y2="107.5" stroke="currentColor" stroke-width="1" opacity="0.14" stroke-dasharray="4 4"/>
+  <text x="80" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0&#176;</text>
+  <text x="228" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">20&#176;</text>
+  <text x="377" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">40&#176;</text>
+  <text x="526" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">60&#176;</text>
+  <text x="330" y="290" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">latitude</text>
+  <path d="M80,250 L154,249 L229,244 L303,235 L377,221 L414,211 L451,197 L489,179 L526,155 L563,120 L600,67" fill="none" stroke="currentColor" stroke-width="2.2" opacity="0.85"/>
+  <circle cx="272" cy="240" r="4.5" fill="currentColor" opacity="0.9"/>
+  <text x="272" y="228" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">Miami +11%</text>
+  <circle cx="391" cy="217" r="4.5" fill="currentColor" opacity="0.9"/>
+  <text x="380" y="205" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">Chicago +34%</text>
+  <circle cx="434" cy="204" r="4.5" fill="currentColor" opacity="0.9"/>
+  <text x="446" y="196" font-size="9" font-weight="700" fill="currentColor">Seattle +48%</text>
+  <circle cx="535" cy="147" r="4.5" fill="currentColor" opacity="0.9"/>
+  <text x="527" y="136" text-anchor="end" font-size="9" font-weight="700" fill="currentColor">Anchorage +108%</text>
+  <text x="330" y="310" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.68">A 5 km buffer drawn in Web Mercator near Anchorage encloses a 2.4 km circle on the ground</text>
+</svg>
+
+The practical rule that follows is unambiguous: Web Mercator is a display projection and nothing
+else. Reproject to an equal-area or conformal projection appropriate to the extent before any
+buffer, distance, area, or density calculation, and treat any pipeline that measures in
+EPSG:3857 as a defect regardless of how plausible its output looks.
 
 ## Edge Cases & Failure Modes
 

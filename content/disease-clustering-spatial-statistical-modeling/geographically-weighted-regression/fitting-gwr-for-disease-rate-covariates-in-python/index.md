@@ -26,6 +26,7 @@ The pipeline below is deliberately linear so each of those constraints maps to o
 <svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six-step pipeline for fitting GWR to disease-rate covariates in Python" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Focused GWR Fitting Pipeline</title>
   <desc>A six-step pipeline in two rows. Row one: build coordinates from projected centroids, then standardize covariates to z-scores, then search a bandwidth with Sel_BW by minimizing AICc. A wrapping arrow drops to row two: fit GWR at the selected bandwidth, then extract local t-values with a multiple-comparison correction, then write a GeoParquet of local coefficients with embedded provenance.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="fg-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -62,6 +63,37 @@ The pipeline below is deliberately linear so each of those constraints maps to o
   <line x1="485" y1="204" x2="528" y2="204" stroke="currentColor" stroke-width="1.4" opacity="0.6" marker-end="url(#fg-arr)"/>
   <text x="380" y="272" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity="0.65">Each step enforces one constraint — metric distance, comparable scale, corrected local significance</text>
 </svg>
+
+The whole reason to reach for GWR rather than a global model is visible in a single scatter of the
+covariate against the rate, once the points are coloured by where they sit:
+
+<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scatter of disease rate against a covariate with one flat global regression line and three steeply differing local regression lines" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>One Global Slope Hiding Three Local Ones</title>
+  <desc>A scatter plot of disease rate against a deprivation covariate. A single global ordinary least squares line runs through the cloud with a shallow positive slope. Three local regression lines drawn through subsets of the same points — the northern tracts, the coastal tracts and the interior tracts — have visibly different slopes: one steep and positive, one shallow, and one very nearly flat. The global slope is close to the average of the three and describes none of them.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The global slope is an average of relationships, not a relationship</text>
+  <line x1="70" y1="252" x2="70" y2="52" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="70" y1="252" x2="620" y2="252" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="40" y="155" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" transform="rotate(-90 40 155)">disease rate</text>
+  <text x="345" y="284" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">deprivation index</text>
+  <circle cx="110" cy="222" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="146" cy="206" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="182" cy="188" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="218" cy="166" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="254" cy="146" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="290" cy="122" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="326" cy="100" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="362" cy="82" r="3.4" fill="currentColor" opacity="0.55"/>
+  <circle cx="150" cy="240" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="200" cy="232" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="250" cy="228" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="300" cy="220" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="350" cy="216" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="400" cy="210" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="450" cy="206" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="500" cy="200" r="3.4" fill="currentColor" opacity="0.55"/>
+  <circle cx="230" cy="196" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="286" cy="182" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="342" cy="170" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="398" cy="154" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="454" cy="142" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="510" cy="128" r="3.4" fill="currentColor" opacity="0.55"/><circle cx="566" cy="114" r="3.4" fill="currentColor" opacity="0.55"/>
+  <line x1="90" y1="222" x2="600" y2="140" stroke="currentColor" stroke-width="3" opacity="0.9"/>
+  <text x="612" y="136" text-anchor="end" font-size="9.5" font-weight="700" fill="currentColor">global OLS</text>
+  <line x1="104" y1="226" x2="368" y2="78" stroke="currentColor" stroke-width="1.6" opacity="0.6" stroke-dasharray="6 4"/>
+  <text x="380" y="76" font-size="9" font-weight="700" fill="currentColor" opacity="0.8">northern tracts</text>
+  <line x1="144" y1="242" x2="506" y2="198" stroke="currentColor" stroke-width="1.6" opacity="0.6" stroke-dasharray="6 4"/>
+  <text x="518" y="196" font-size="9" font-weight="700" fill="currentColor" opacity="0.8">coastal</text>
+  <line x1="224" y1="198" x2="572" y2="112" stroke="currentColor" stroke-width="1.6" opacity="0.6" stroke-dasharray="6 4"/>
+  <text x="584" y="108" text-anchor="end" font-size="9" font-weight="700" fill="currentColor" opacity="0.8">interior</text>
+  <text x="330" y="306" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">If the dashed slopes were parallel, GWR would be unnecessary &#8212; testing that is step one, not step six</text>
+</svg>
+
+Before fitting anything, test whether the dashed lines really do differ. A GWR run on data whose
+relationship is genuinely stationary produces a coefficient surface that wanders only as far as
+sampling noise allows, and reporting that wandering as geographic variation is the single most
+common way GWR is misused in published health analyses.
 
 ## Prerequisites
 
@@ -218,6 +250,35 @@ if res.ENP > 0.8 * len(out):
 The fix is not to trust the pretty surface — widen the bandwidth (or drop a covariate) and re-search. Tuning the bandwidth criterion is covered in [Choosing Adaptive vs Fixed Bandwidth for GWR](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/geographically-weighted-regression/choosing-adaptive-vs-fixed-gwr-bandwidth/).
 
 **3. Residual spatial structure the local model failed to absorb.** GWR should leave residuals that look spatially random. Map the significant-coefficient surface (`sig_<covariate>`) and inspect the residuals; if clustering remains, a global spatial-dependence model such as [Spatial Lag & Error Regression](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/spatial-lag-and-error-regression/) may be the better tool for this dataset, or the response needs further stabilization.
+
+The diagnostic that closes the loop is the one applied to the residuals, because a correctly
+specified local model should have exhausted the spatial structure it was fitted to absorb:
+
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moran's I of model residuals before and after fitting geographically weighted regression, with the permutation null distribution" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>Residual Autocorrelation Before and After the Local Fit</title>
+  <desc>A permutation null distribution of Moran's I centred slightly below zero. The residuals of a global ordinary least squares fit sit far into the right tail at 0.41 with a pseudo p-value below 0.001, showing strong leftover spatial structure. The residuals of the geographically weighted fit sit at 0.04, comfortably inside the null distribution, which is the result a correctly specified local model should produce. A residual Moran's I still in the tail after GWR means the bandwidth or the covariates are wrong.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Where the residual Moran's I has to land</text>
+  <text x="330" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">999-permutation null of I on the model residuals</text>
+  <line x1="60" y1="230" x2="628" y2="230" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <path d="M92,230 C140,228 168,206 200,160 C224,124 244,84 268,80 C292,76 312,116 336,158 C368,206 396,227 440,230" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.8" opacity="0.75"/>
+  <text x="268" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">permutation null</text>
+  <line x1="268" y1="230" x2="268" y2="88" stroke="currentColor" stroke-width="1" opacity="0.3" stroke-dasharray="3 3"/>
+  <text x="268" y="248" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">E[I] = &#8722;1/(n&#8722;1)</text>
+  <text x="140" y="248" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">&#8722;0.2</text>
+  <text x="404" y="248" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0.2</text>
+  <text x="540" y="248" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0.4</text>
+  <line x1="304" y1="230" x2="304" y2="150" stroke="currentColor" stroke-width="2.4" opacity="0.85"/>
+  <circle cx="304" cy="150" r="5" fill="currentColor" opacity="0.9"/>
+  <text x="304" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">GWR residuals</text>
+  <text x="304" y="125" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">I = 0.04, p = 0.31</text>
+  <line x1="562" y1="230" x2="562" y2="150" stroke="currentColor" stroke-width="2.4" opacity="0.85"/>
+  <circle cx="562" cy="150" r="5" fill="currentColor" opacity="0.9"/>
+  <text x="562" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">OLS residuals</text>
+  <text x="562" y="125" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">I = 0.41, p &lt; 0.001</text>
+  <text x="330" y="276" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">A GWR whose residuals are still in the tail has not absorbed the structure &#8212; re-check bandwidth first</text>
+  <text x="330" y="292" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">then the covariate set, then whether the process is spatial at all</text>
+</svg>
 
 ## Compliance Notes
 

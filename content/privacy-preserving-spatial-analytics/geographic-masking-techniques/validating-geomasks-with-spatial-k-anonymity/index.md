@@ -32,6 +32,7 @@ Counting residents inside the displacement disc is the whole validation, and the
 <svg viewBox="0 0 560 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spatial k-anonymity of a geomask: a disc centered on the masked point with radius equal to the distance to the true location, counting the residents inside" style="width:100%;max-width:560px;display:block;margin:1.5rem auto">
   <title>Counting Population Within the Displacement Disc</title>
   <desc>A masked point sits at the center of a disc whose radius equals the distance to the true location, which lies on the disc boundary. Resident dots fall inside and outside the disc. The residents inside the disc are the ones at least as close to the masked point as the true patient, and their count is the achieved spatial k-anonymity. Here seven residents fall inside, so k equals seven, which must meet or exceed the target.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="ka-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.7"/>
@@ -59,6 +60,38 @@ Counting residents inside the displacement disc is the whole validation, and the
   <text x="172" y="415" text-anchor="start" font-size="9.5" fill="currentColor" opacity="0.75">inside disc (counted)</text>
   <circle cx="360" cy="411" r="4.5" fill="currentColor" opacity="0.3"/>
   <text x="372" y="415" text-anchor="start" font-size="9.5" fill="currentColor" opacity="0.75">outside (not counted)</text>
+</svg>
+
+Spatial k-anonymity is measured, not assumed, and the measurement is a count of plausible
+households rather than a distance:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The same displacement distance yielding very different spatial k values in an urban block and a rural area" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Same 400 m Displacement, Two Very Different k Values</title>
+  <desc>Two panels with an identical four-hundred-metre displacement circle drawn around a masked point. In the dense urban panel the circle encloses about 180 households, so spatial k is 180 and the case is well hidden. In the rural panel the same circle encloses three households, so spatial k is 3 and the case is nearly identified despite having moved exactly as far. Distance is not the guarantee; the household count inside the displacement region is.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Distance moved is not the guarantee &#8212; households enclosed is</text>
+  <text x="175" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">urban block</text>
+  <text x="525" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">rural township</text>
+  <circle cx="175" cy="150" r="64" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.8" opacity="0.8"/>
+  <circle cx="525" cy="150" r="64" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.8" opacity="0.8"/>
+  <g opacity="0.8">
+  <circle cx="132" cy="118" r="2" fill="currentColor"/><circle cx="146" cy="118" r="2" fill="currentColor"/><circle cx="160" cy="118" r="2" fill="currentColor"/><circle cx="174" cy="118" r="2" fill="currentColor"/><circle cx="188" cy="118" r="2" fill="currentColor"/><circle cx="202" cy="118" r="2" fill="currentColor"/><circle cx="216" cy="118" r="2" fill="currentColor"/>
+  <circle cx="132" cy="132" r="2" fill="currentColor"/><circle cx="146" cy="132" r="2" fill="currentColor"/><circle cx="160" cy="132" r="2" fill="currentColor"/><circle cx="174" cy="132" r="2" fill="currentColor"/><circle cx="188" cy="132" r="2" fill="currentColor"/><circle cx="202" cy="132" r="2" fill="currentColor"/><circle cx="216" cy="132" r="2" fill="currentColor"/>
+  <circle cx="132" cy="146" r="2" fill="currentColor"/><circle cx="146" cy="146" r="2" fill="currentColor"/><circle cx="160" cy="146" r="2" fill="currentColor"/><circle cx="188" cy="146" r="2" fill="currentColor"/><circle cx="202" cy="146" r="2" fill="currentColor"/><circle cx="216" cy="146" r="2" fill="currentColor"/>
+  <circle cx="132" cy="160" r="2" fill="currentColor"/><circle cx="146" cy="160" r="2" fill="currentColor"/><circle cx="160" cy="160" r="2" fill="currentColor"/><circle cx="174" cy="160" r="2" fill="currentColor"/><circle cx="188" cy="160" r="2" fill="currentColor"/><circle cx="202" cy="160" r="2" fill="currentColor"/><circle cx="216" cy="160" r="2" fill="currentColor"/>
+  <circle cx="132" cy="174" r="2" fill="currentColor"/><circle cx="146" cy="174" r="2" fill="currentColor"/><circle cx="160" cy="174" r="2" fill="currentColor"/><circle cx="174" cy="174" r="2" fill="currentColor"/><circle cx="188" cy="174" r="2" fill="currentColor"/><circle cx="202" cy="174" r="2" fill="currentColor"/><circle cx="216" cy="174" r="2" fill="currentColor"/>
+  <circle cx="146" cy="188" r="2" fill="currentColor"/><circle cx="160" cy="188" r="2" fill="currentColor"/><circle cx="174" cy="188" r="2" fill="currentColor"/><circle cx="188" cy="188" r="2" fill="currentColor"/><circle cx="202" cy="188" r="2" fill="currentColor"/>
+  </g>
+  <circle cx="490" cy="120" r="2.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="556" cy="168" r="2.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="512" cy="192" r="2.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="175" cy="150" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+  <circle cx="525" cy="150" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+  <text x="175" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">spatial k = 180</text>
+  <text x="525" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">spatial k = 3</text>
+  <text x="175" y="258" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">displacement 400 m</text>
+  <text x="525" y="258" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">displacement 400 m</text>
+  <text x="350" y="286" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Validate on the minimum k across all released points, never on the mean</text>
 </svg>
 
 ## Prerequisites
@@ -151,6 +184,44 @@ Eleven points cannot be safely masked at this radius. The correct response is to
 **3. Edge-of-study-area truncation.** A disc that extends beyond the population layer's extent counts only the residents inside the frame, under-estimating $k$ near the boundary. That direction is conservative — it fails safe — but it can block otherwise-fine points, so pad the population layer at least one maximum-mask-radius beyond the reporting boundary before validating.
 
 **4. Determinism of the check.** Validation must be reproducible alongside the mask. Because it reads the masked layer and a fixed population layer with no randomness, re-running it reproduces the same achieved-$k$ vector exactly — record the population layer's version hash so a reviewer validates against the identical surface.
+
+The validation report is what a reviewer reads, and one distributional summary answers the question
+they will actually ask:
+
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The distribution of achieved spatial k across a released case file, with a threshold line and a tail of failing records" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>The Achieved-k Distribution Is the Validation Report</title>
+  <desc>A histogram of achieved spatial k across all released case points. The bulk of the distribution sits well above the declared threshold of twenty-five, but a tail of fourteen records falls below it and four fall below five. Those eighteen records are the entire finding: they must be re-masked with a larger radius, aggregated, or withheld, and the mean k of 96 tells a reviewer nothing about them.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The mean is 96. The eighteen records below the line are the report.</text>
+  <line x1="70" y1="230" x2="70" y2="52" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="70" y1="230" x2="626" y2="230" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <rect x="80" y="212" width="30" height="18" fill="currentColor" fill-opacity="0.45" stroke="currentColor" stroke-width="1.2" opacity="0.9"/>
+  <rect x="112" y="200" width="30" height="30" fill="currentColor" fill-opacity="0.45" stroke="currentColor" stroke-width="1.2" opacity="0.9"/>
+  <rect x="144" y="188" width="30" height="42" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="176" y="150" width="30" height="80" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="208" y="108" width="30" height="122" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="240" y="74" width="30" height="156" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="272" y="62" width="30" height="168" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="304" y="80" width="30" height="150" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="336" y="106" width="30" height="124" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="368" y="134" width="30" height="96" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="400" y="160" width="30" height="70" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="432" y="182" width="30" height="48" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="464" y="198" width="30" height="32" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="496" y="210" width="30" height="20" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="528" y="218" width="30" height="12" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <rect x="560" y="224" width="30" height="6" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <line x1="144" y1="230" x2="144" y2="52" stroke="currentColor" stroke-width="1.6" opacity="0.75" stroke-dasharray="6 4"/>
+  <text x="152" y="66" font-size="9.5" font-weight="700" fill="currentColor">declared threshold k = 25</text>
+  <text x="112" y="88" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">18 records</text>
+  <text x="112" y="102" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">below it</text>
+  <line x1="112" y1="108" x2="112" y2="192" stroke="currentColor" stroke-width="1.2" opacity="0.55"/>
+  <text x="80" y="248" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">1</text>
+  <text x="272" y="248" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">100</text>
+  <text x="464" y="248" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">400</text>
+  <text x="330" y="268" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">achieved spatial k per released point (log scale)</text>
+  <text x="330" y="290" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">Report the minimum, the count below threshold, and what was done with them</text>
+</svg>
 
 ## Compliance Notes
 

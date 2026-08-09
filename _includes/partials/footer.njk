@@ -19,6 +19,20 @@
         {% endfor %}
       </ul>
     </nav>
+
+    {% for s in sections %}
+    {% set topics = collections.contentPages | childrenOf(s.url) %}
+    {% if topics | length %}
+    <nav class="footer-nav" aria-label="{{ site.navLabels[s.fileSlug] or s.data.title }} topics">
+      <p class="footer-heading">{{ site.navLabels[s.fileSlug] or s.data.title }}</p>
+      <ul>
+        {% for t in topics %}
+        <li><a href="{{ t.url | absUrl }}">{{ t.data.breadcrumb or t.data.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% endif %}
+    {% endfor %}
   </div>
 
   <div class="footer-bottom">

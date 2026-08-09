@@ -24,6 +24,7 @@ The literal offshore island is only the obvious case. Zero-neighbor units also a
 <svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An island polygon with zero neighbors reconnected to the mainland by k-nearest-neighbor augmentation" style="width:100%;max-width:700px;display:block;margin:1.5rem auto">
   <title>Reconnecting an Island Unit by kNN Augmentation</title>
   <desc>Two panels. On the left, before augmentation, four mainland units form a connected group joined by solid contiguity edges, while a separate island unit to the right has no edges and therefore zero neighbors. On the right, after k-nearest-neighbor augmentation with k equal to two, the same island is joined to its two nearest mainland units by dashed bridge edges, giving it two neighbors so its row can be standardized and its local statistic defined.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="isl-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -72,6 +73,41 @@ The literal offshore island is only the obvious case. Zero-neighbor units also a
   <text x="350" y="282" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.72">Every reconnected unit and the edges it received are written to the audit log.</text>
   <text x="350" y="332" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity="0.65">Reconnecting the island lets its row standardize and its local statistic be defined</text>
 </svg>
+
+An island is not one bug but four, and each downstream method fails in its own way — which is why
+a single connectivity gate at construction time is cheaper than four separate diagnostics later:
+
+<svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Matrix of how a disconnected polygon damages four different spatial statistics across neighbour list, statistic value, and reported sample size" style="width:100%;max-width:720px;display:block;margin:1.75rem auto">
+  <title>What a Disconnected Unit Does to Each Statistic</title>
+  <desc>A three-column consequence matrix. For global Moran's I the neighbour list drops the unit silently, the statistic is inflated, and the reported n is quietly reduced. For local Moran's I the neighbour list yields NaN, no pseudo p-value is produced, and the map shows a hole. For Getis-Ord Gi star the z-score is NaN, the unit can never be flagged as a hotspot, and cluster counts are undercounted. For a spatial lag model the weights matrix is singular, the fit fails outright, and no estimate is produced at all.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="360" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">One island, four different failures</text>
+  <text x="350" y="62" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">neighbour list</text>
+  <text x="480" y="62" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">statistic</text>
+  <text x="610" y="62" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">reported n</text>
+  <text x="16" y="99" font-size="10.5" font-weight="700" fill="currentColor">Global Moran's I</text>
+  <text x="16" y="145" font-size="10.5" font-weight="700" fill="currentColor">Local Moran's I</text>
+  <text x="16" y="191" font-size="10.5" font-weight="700" fill="currentColor">Getis-Ord Gi*</text>
+  <text x="16" y="237" font-size="10.5" font-weight="700" fill="currentColor">Spatial lag model</text>
+  <rect x="290" y="76" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><text x="350" y="100" text-anchor="middle" font-size="9.5" fill="currentColor">dropped silently</text>
+  <rect x="420" y="76" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><text x="480" y="100" text-anchor="middle" font-size="9.5" fill="currentColor">inflated</text>
+  <rect x="550" y="76" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><text x="610" y="100" text-anchor="middle" font-size="9.5" fill="currentColor">n &#8722; k, unlogged</text>
+  <rect x="290" y="122" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><text x="350" y="146" text-anchor="middle" font-size="9.5" fill="currentColor">NaN row</text>
+  <rect x="420" y="122" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><text x="480" y="146" text-anchor="middle" font-size="9.5" fill="currentColor">no pseudo p</text>
+  <rect x="550" y="122" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><text x="610" y="146" text-anchor="middle" font-size="9.5" fill="currentColor">hole in the map</text>
+  <rect x="290" y="168" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><text x="350" y="192" text-anchor="middle" font-size="9.5" fill="currentColor">NaN z-score</text>
+  <rect x="420" y="168" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><text x="480" y="192" text-anchor="middle" font-size="9.5" fill="currentColor">never a hotspot</text>
+  <rect x="550" y="168" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><text x="610" y="192" text-anchor="middle" font-size="9.5" fill="currentColor">clusters undercounted</text>
+  <rect x="290" y="214" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" opacity="0.75"/><text x="350" y="238" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">singular W</text>
+  <rect x="420" y="214" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" opacity="0.75"/><text x="480" y="238" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">fit raises</text>
+  <rect x="550" y="214" width="120" height="38" rx="5" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" opacity="0.75"/><text x="610" y="238" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">no estimate</text>
+  <text x="360" y="278" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.7">Only the bottom row is loud. The three above it produce a number that looks fine and is wrong.</text>
+</svg>
+
+The asymmetry in that last column is the operational point. A spatial lag model refuses to run, so
+the analyst notices within seconds. Global Moran's I, by contrast, returns a perfectly plausible
+coefficient computed over a silently smaller sample, and nothing in the output says so. The gate
+therefore belongs at construction time, where every method inherits it.
 
 ## Prerequisites
 
@@ -205,6 +241,61 @@ def assert_connected(w_fixed):
 If components are genuinely separate populations (an offshore territory analyzed on its own terms), the defensible move may be to analyze them separately rather than force a bridge — but that, too, is a logged decision, not a default.
 
 **3. Non-deterministic reconnection.** kNN ties (two mainland units exactly equidistant from an island) can resolve differently across runs if the input order changes. The sorted index in step one removes the ambiguity; verify it by re-running and asserting the `reconnected_units` audit is identical. A reconnection that varies between runs is not reproducible and fails review.
+
+There are three defensible responses once an island is confirmed, and they trade analytic honesty
+against coverage in different directions:
+
+<svg viewBox="0 0 720 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three panels comparing dropping an island, augmenting the weights with k-nearest neighbours, and unioning a distance band, each with its trade-off" style="width:100%;max-width:720px;display:block;margin:1.75rem auto">
+  <title>Three Ways to Resolve a Disconnected Unit</title>
+  <desc>Three side-by-side panels. The first, drop and declare, shows a cluster of four connected tracts and a detached island marked with a cross; the island is excluded and n is reduced, which is honest but leaves an unreported gap on the map. The second, k-nearest augmentation, draws two dashed links from the island to its two nearest mainland units; coverage is complete but the link crosses water that carries no exposure. The third, distance-band union, draws a dashed circle around the island that catches three mainland units; the threshold is defensible and uniform but must be justified from the exposure, not tuned until the island connects.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="360" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Three responses, three different admissions</text>
+  <rect x="14" y="40" width="222" height="252" rx="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.4"/>
+  <rect x="249" y="40" width="222" height="252" rx="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.4"/>
+  <rect x="484" y="40" width="222" height="252" rx="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.4"/>
+  <text x="125" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">1 &#183; Drop and declare</text>
+  <text x="360" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">2 &#183; kNN augmentation</text>
+  <text x="595" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">3 &#183; Distance-band union</text>
+  <!-- panel 1 sketch -->
+  <rect x="46" y="88" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <rect x="80" y="88" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <rect x="46" y="118" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <rect x="80" y="118" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <circle cx="182" cy="118" r="17" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"/>
+  <line x1="171" y1="107" x2="193" y2="129" stroke="currentColor" stroke-width="1.8" opacity="0.85"/>
+  <line x1="193" y1="107" x2="171" y2="129" stroke="currentColor" stroke-width="1.8" opacity="0.85"/>
+  <text x="125" y="180" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">island excluded, n reduced</text>
+  <text x="34" y="208" font-size="9" fill="currentColor" opacity="0.75">+ no invented adjacency</text>
+  <text x="34" y="226" font-size="9" fill="currentColor" opacity="0.75">+ trivially reproducible</text>
+  <text x="34" y="248" font-size="9" fill="currentColor" opacity="0.75">&#8722; a real population is</text>
+  <text x="46" y="264" font-size="9" fill="currentColor" opacity="0.75">unrepresented on the map</text>
+  <!-- panel 2 sketch -->
+  <rect x="281" y="88" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <rect x="315" y="88" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <rect x="281" y="118" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <rect x="315" y="118" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <circle cx="417" cy="118" r="17" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" opacity="0.75"/>
+  <line x1="400" y1="112" x2="349" y2="100" stroke="currentColor" stroke-width="1.4" opacity="0.7" stroke-dasharray="5 3"/>
+  <line x1="400" y1="124" x2="349" y2="132" stroke="currentColor" stroke-width="1.4" opacity="0.7" stroke-dasharray="5 3"/>
+  <text x="360" y="180" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">two nearest links added</text>
+  <text x="269" y="208" font-size="9" fill="currentColor" opacity="0.75">+ every unit keeps a row</text>
+  <text x="269" y="226" font-size="9" fill="currentColor" opacity="0.75">+ k is a single logged number</text>
+  <text x="269" y="248" font-size="9" fill="currentColor" opacity="0.75">&#8722; the link may cross water</text>
+  <text x="281" y="264" font-size="9" fill="currentColor" opacity="0.75">nothing actually travels</text>
+  <!-- panel 3 sketch -->
+  <rect x="516" y="88" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <rect x="550" y="88" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <rect x="516" y="118" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <rect x="550" y="118" width="34" height="30" rx="3" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <circle cx="638" cy="118" r="17" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" opacity="0.75"/>
+  <circle cx="638" cy="118" r="72" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.5" stroke-dasharray="6 4"/>
+  <text x="595" y="180" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">one threshold, applied to all</text>
+  <text x="504" y="208" font-size="9" fill="currentColor" opacity="0.75">+ uniform rule across the map</text>
+  <text x="504" y="226" font-size="9" fill="currentColor" opacity="0.75">+ threshold has a real unit</text>
+  <text x="504" y="248" font-size="9" fill="currentColor" opacity="0.75">&#8722; tuning it until the island</text>
+  <text x="516" y="264" font-size="9" fill="currentColor" opacity="0.75">connects is fitting to the answer</text>
+  <text x="360" y="322" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">All three are defensible; only the undeclared fourth option &#8212; letting libpysal drop it quietly &#8212; is not</text>
+</svg>
 
 ## Compliance Notes
 

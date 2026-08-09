@@ -27,6 +27,7 @@ The budget flows down the hierarchy while consistency is enforced back up it:
 <svg viewBox="0 0 780 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A total privacy budget split across state, county, and tract levels with consistency reconciliation back up the tree" style="width:100%;max-width:780px;display:block;margin:1.5rem auto">
   <title>Splitting a Privacy Budget Across a Nested Geography</title>
   <desc>On the left, a horizontal budget bar divides a total epsilon into three segments: a state share, a county share, and a tract share, whose sum equals the total. On the right, a tree shows a state node at the top branching to two county nodes and then to four tract nodes; solid arrows carry the budget allocation downward while a dashed arrow carries consistency reconciliation, children summing to parent, back upward as post-processing.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="bg-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -71,6 +72,42 @@ The budget flows down the hierarchy while consistency is enforced back up it:
   <text x="390" y="320" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.7" font-weight="600">solid: budget allocated down under sequential composition</text>
   <text x="390" y="338" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.7" font-weight="600">dashed: noisy children reconciled to sum to parent (post-processing)</text>
   <text x="390" y="372" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65" font-weight="600">Spend the budget once across levels, then make the noisy hierarchy self-consistent for free</text>
+</svg>
+
+The budget is spent by the shape of the publication, not by the number of queries an analyst types,
+and nested geographies spend it fastest:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A total privacy budget divided across three nested geographic levels, showing how the split determines which level is usable" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Splitting One Budget Across Three Nested Levels</title>
+  <desc>A total epsilon of one is divided across county, ZIP and tract publications. An even split gives each level a third, which leaves the tract layer too noisy to use while over-protecting the county layer, whose counts are large. A weighted split giving the county 0.1, ZIP 0.25 and tract 0.65 produces usable tract counts at the same total cost, because the county's large counts survive far less budget. The total spent is identical in both cases.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Same total &#949;, very different publications</text>
+  <text x="182" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">even split</text>
+  <text x="518" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">weighted by count size</text>
+  <rect x="40" y="76" width="94" height="40" rx="4" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.2" opacity="0.75"/>
+  <text x="87" y="101" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">0.33</text>
+  <text x="146" y="94" font-size="9.5" fill="currentColor">county &#8212; already precise</text>
+  <text x="146" y="108" font-size="8.5" fill="currentColor" opacity="0.7">budget wasted here</text>
+  <rect x="40" y="130" width="94" height="40" rx="4" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.2" opacity="0.75"/>
+  <text x="87" y="155" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">0.33</text>
+  <text x="146" y="155" font-size="9.5" fill="currentColor">ZIP &#8212; usable</text>
+  <rect x="40" y="184" width="94" height="40" rx="4" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.2" opacity="0.75"/>
+  <text x="87" y="209" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">0.33</text>
+  <text x="146" y="202" font-size="9.5" fill="currentColor">tract &#8212; too noisy to publish</text>
+  <text x="146" y="216" font-size="8.5" fill="currentColor" opacity="0.7">the layer everyone wanted</text>
+  <rect x="376" y="76" width="30" height="40" rx="4" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.2" opacity="0.75"/>
+  <text x="391" y="101" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">0.10</text>
+  <text x="418" y="101" font-size="9.5" fill="currentColor">county &#8212; still precise</text>
+  <rect x="376" y="130" width="72" height="40" rx="4" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.2" opacity="0.75"/>
+  <text x="412" y="155" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">0.25</text>
+  <text x="460" y="155" font-size="9.5" fill="currentColor">ZIP &#8212; usable</text>
+  <rect x="376" y="184" width="188" height="40" rx="4" fill="currentColor" fill-opacity="0.42" stroke="currentColor" stroke-width="1.5" opacity="0.85"/>
+  <text x="470" y="209" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">0.65</text>
+  <text x="576" y="209" font-size="9.5" fill="currentColor">tract &#8212; usable</text>
+  <line x1="40" y1="242" x2="660" y2="242" stroke="currentColor" stroke-width="1.2" opacity="0.4"/>
+  <text x="182" y="262" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">total &#949; = 1.0</text>
+  <text x="518" y="262" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">total &#949; = 1.0</text>
+  <text x="350" y="288" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Allocate against the counts each level holds, not against the number of levels</text>
 </svg>
 
 ## Prerequisites
@@ -191,6 +228,39 @@ def assert_consistency(parent_val, child_vals, tol=0.5):
 ```
 
 Beyond the invariants, three edge cases recur. First, **rounding breaks exact consistency**: if each level is rounded to integers independently after reconciliation, the sums drift by a unit or two. Round the parent first, then use a largest-remainder allocation so integer children still sum exactly. Second, **a thin split starves the fine level**: giving tracts a tiny $\varepsilon_t$ makes their noise scale $1/\varepsilon_t$ enormous, and reconciliation cannot rescue a level that is almost pure noise — if tract detail is the product, weight it accordingly, or coarsen the geography as [adaptive areal aggregation for rare disease counts](https://www.spatial-epidemiology.org/privacy-preserving-spatial-analytics/k-anonymity-for-spatial-microdata/adaptive-areal-aggregation-for-rare-disease-counts/) describes. Third, **negative reconciled children**: additive redistribution can push a small child below zero, so clamp after reconciliation and log how often it happens as a bias diagnostic, mirroring the clamp accounting a paired [dasymetric population suppression](https://www.spatial-epidemiology.org/privacy-preserving-spatial-analytics/dasymetric-population-suppression/) denominator layer would carry.
+
+The register that tracks the budget has to be as durable as the publications it governs, because a
+budget nobody can reconstruct has not been spent — it has been lost:
+
+<svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A privacy budget ledger accumulating across four releases over a year, approaching the annual ceiling" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Budget Ledger Across a Publication Year</title>
+  <desc>A cumulative privacy budget consumed across a year. The Q1 tract release spends 0.30, the Q2 release another 0.30 bringing the total to 0.60, an ad-hoc county request for a legislative enquiry spends 0.10 taking it to 0.70, and the Q3 release spends 0.30 taking it to 1.00, the annual ceiling. The Q4 release cannot be published without either raising the declared ceiling or coarsening the geography, and that is a decision the ledger forces to be made in advance rather than discovered in December.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The ledger tells you in March that December is already spent</text>
+  <line x1="80" y1="216" x2="80" y2="52" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="80" y1="216" x2="640" y2="216" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="70" y="220" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="70" y="138" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0.5</text>
+  <text x="70" y="60" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">1.0</text>
+  <line x1="80" y1="60" x2="640" y2="60" stroke="currentColor" stroke-width="1.5" opacity="0.6" stroke-dasharray="6 4"/>
+  <text x="632" y="52" text-anchor="end" font-size="9" font-weight="700" fill="currentColor" opacity="0.85">declared annual ceiling</text>
+  <rect x="110" y="167" width="80" height="49" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="150" y="196" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">0.30</text>
+  <rect x="230" y="118" width="80" height="98" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="270" y="172" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">0.60</text>
+  <rect x="350" y="102" width="80" height="114" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.1" opacity="0.75"/>
+  <text x="390" y="164" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">0.70</text>
+  <rect x="470" y="60" width="80" height="156" fill="currentColor" fill-opacity="0.42" stroke="currentColor" stroke-width="1.4" opacity="0.85"/>
+  <text x="510" y="144" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">1.00</text>
+  <rect x="590" y="60" width="80" height="156" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 3" opacity="0.7"/>
+  <text x="630" y="144" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">?</text>
+  <text x="150" y="234" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.78">Q1 tracts</text>
+  <text x="270" y="234" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.78">Q2 tracts</text>
+  <text x="390" y="234" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.78">ad-hoc county</text>
+  <text x="510" y="234" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.78">Q3 tracts</text>
+  <text x="630" y="234" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">Q4 &#8212; blocked</text>
+  <text x="350" y="264" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">The ad-hoc request is the one that always gets forgotten, and it is a third of a quarterly release</text>
+</svg>
 
 ## Compliance Notes
 

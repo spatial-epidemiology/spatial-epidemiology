@@ -18,6 +18,7 @@ The pipeline below addresses all three with explicit graph validation, terrain-a
 <svg viewBox="0 0 940 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rural 15-minute walk isochrone pipeline, from boundary and clinic inputs through graph acquisition, projection, friction weighting, snapping, Dijkstra routing, convex-hull polygons, to GeoParquet output, with the friction and snap stages flagged as failure-prone gates" style="width:100%;max-width:940px;display:block;margin:1.5rem auto">
   <title>Rural Walk-Isochrone Pipeline with Failure-Prone Gates</title>
   <desc>Data flows left to right across two rows of stages. Inputs (jurisdiction boundary and clinic points) feed: acquire walk graph, project to UTM, apply rural friction with surface and incline penalties, snap and validate clinics, single-source Dijkstra at 900 seconds, convex-hull polygon, and GeoParquet output. The friction-weighting and snap-and-validate stages are marked with dashed outlines as the two failure-prone gates where rural networks most often break.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="iso-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -75,8 +76,9 @@ The pipeline below addresses all three with explicit graph validation, terrain-a
   <!-- Row 2 arrows -->
   <line x1="342" y1="217" x2="378" y2="217" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#iso-arr)"/>
   <line x1="526" y1="217" x2="562" y2="217" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#iso-arr)"/>
-  <text x="729" y="227" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.7">audit-ready</text>
-  <text x="729" y="240" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.7">output &#8594;</text>
+  <line x1="712" y1="217" x2="756" y2="217" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#iso-arr)"/>
+  <text x="826" y="213" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.7">audit-ready</text>
+  <text x="826" y="227" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.7">output</text>
   <text x="470" y="276" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity="0.65">Dashed stages are the failure-prone gates where sparse rural walk networks break</text>
 </svg>
 
@@ -143,6 +145,7 @@ Friction is applied at the edge level, before any routing computation, producing
 <svg viewBox="0 0 940 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Per-edge friction decision tree: each walk edge starts at a 5.0 km/h base pace, branches on surface and incline tests that each multiply the pace (surface x0.85, incline x0.75), and the compounded effective pace plus edge length yields travel_time_sec" style="width:100%;max-width:940px;display:block;margin:1.5rem auto">
   <title>Per-Edge Friction Decision Tree</title>
   <desc>For every walk edge the pace starts at the 5.0 km/h base. A surface test asks whether the surface is unpaved, gravel, dirt, or earth, or the tracktype is grade3 or grade4: if yes the pace is multiplied by 0.85, otherwise it is unchanged. An incline test then asks whether the absolute incline exceeds 0.08: if yes the pace is multiplied by a further 0.75, otherwise unchanged. The penalties compound, so a degraded uphill edge runs at 5.0 times 0.85 times 0.75, which is about 3.19 km/h, and the effective pace divided into the edge length in meters gives travel_time_sec, the weight Dijkstra consumes.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="fric-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -384,6 +387,33 @@ If fragmentation is an OSM artifact rather than real impassability, extend the `
 Seeing many of these warnings together usually means the clinic coordinates and the graph are in mismatched units or CRS — verify `clinics_gdf.crs` and that the projected graph CRS reports meters.
 
 **3. Degenerate polygon — fewer than three reachable nodes.** Clinics on dead-end spurs reach one or two nodes and cannot form a hull; these emit a warning and are skipped rather than crashing the batch. Persistent cases indicate the clinic should be re-snapped to the nearest through-corridor.
+
+The polygon-building step is where two reasonable-looking choices produce very different clinics'
+catchments from the identical reachable node set:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The same reachable nodes wrapped by a convex hull, an alpha shape, and a buffered network trace" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Three Ways to Turn Reachable Nodes Into a Polygon</title>
+  <desc>Three panels showing the same scatter of reachable street nodes around a clinic. The convex hull wraps them in a single taut outline that also encloses a large area with no streets in it. The alpha shape follows the concave outline of the reachable set and excludes the empty interior. The buffered network trace draws a corridor around the reachable edges themselves and is the most conservative, covering only land within a short walk of a real street.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The same reachable nodes, three defensible polygons</text>
+  <text x="118" y="60" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">convex hull</text>
+  <text x="350" y="60" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">alpha shape</text>
+  <text x="582" y="60" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">buffered network</text>
+  <path d="M60,110 L128,74 L188,116 L182,192 L104,214 L54,168 Z" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.8" opacity="0.75"/>
+  <path d="M292,110 L360,74 L420,116 L414,192 L336,214 L286,168 L322,150 L302,124 Z" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.8" opacity="0.75"/>
+  <path d="M524,140 L556,96 L604,110 L640,146 L618,186 L570,198 L540,176 Z" fill="none" stroke="currentColor" stroke-width="14" opacity="0.14" stroke-linejoin="round"/>
+  <path d="M524,140 L556,96 L604,110 L640,146 L618,186 L570,198 L540,176 Z" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+  <circle cx="60" cy="110" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="128" cy="74" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="188" cy="116" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="182" cy="192" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="104" cy="214" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="54" cy="168" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="90" cy="150" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="140" cy="132" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="150" cy="178" r="2.8" fill="currentColor" opacity="0.85"/>
+  <circle cx="292" cy="110" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="360" cy="74" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="420" cy="116" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="414" cy="192" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="336" cy="214" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="286" cy="168" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="322" cy="150" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="372" cy="132" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="382" cy="178" r="2.8" fill="currentColor" opacity="0.85"/>
+  <circle cx="524" cy="140" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="556" cy="96" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="604" cy="110" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="640" cy="146" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="618" cy="186" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="570" cy="198" r="2.8" fill="currentColor" opacity="0.85"/><circle cx="540" cy="176" r="2.8" fill="currentColor" opacity="0.85"/>
+  <text x="118" y="244" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">4.1 km&#178; &#183; over-counts</text>
+  <text x="350" y="244" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">2.8 km&#178; &#183; follows the reach</text>
+  <text x="582" y="244" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">1.9 km&#178; &#183; most conservative</text>
+  <text x="118" y="260" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">encloses land with no streets</text>
+  <text x="350" y="260" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">alpha must be justified</text>
+  <text x="582" y="260" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">buffer width must be justified</text>
+  <text x="350" y="288" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">A 2&#215; difference in served area from a choice that is never mentioned in the method section</text>
+</svg>
 
 ## Compliance Notes
 

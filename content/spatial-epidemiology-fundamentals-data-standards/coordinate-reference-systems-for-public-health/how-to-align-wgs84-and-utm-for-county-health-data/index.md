@@ -23,6 +23,7 @@ The specific constraints this scenario imposes:
 <svg viewBox="0 0 940 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Data flow aligning WGS84 case points and UTM county polygons through a validation gate, deterministic reprojection, precision masking, and a within spatial join, contrasted with a naive same-table join that silently drops cases" style="width:100%;max-width:940px;display:block;margin:1.5rem auto">
   <title>WGS84-to-UTM Alignment Pipeline vs. the Naive Same-Table Join</title>
   <desc>Two WGS84 case points and a UTM county boundary layer enter a CRS validation gate. The correct path derives or locks the UTM zone, reprojects the points to metric UTM, masks coordinate precision in meters, runs a strict within spatial join, and writes an audit log so every case is assigned to its county. A contrasting lower branch shows the naive route: degrees are overlaid directly on the metric grid in one table, so within predicates return false negatives and cases silently drop out of their own county.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="utm-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -86,6 +87,37 @@ The specific constraints this scenario imposes:
   <text x="500" y="338" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.65">cases fall outside their</text>
   <text x="500" y="350" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.65">own county · map looks fine</text>
   <line x1="340" y1="328" x2="398" y2="328" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.4" marker-end="url(#utm-arr-bad)"/>
+</svg>
+
+The trouble begins with a fact of the UTM grid that has nothing to do with software: its zones are
+six degrees wide, and administrative boundaries were not drawn to respect them.
+
+<svg viewBox="0 0 700 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A jurisdiction straddling the seam between UTM zones 17N and 18N, with case points on both sides and the scale error incurred by forcing a single zone" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>A Jurisdiction Straddling Two UTM Zones</title>
+  <desc>An outline of a state that spans the boundary between UTM zone 17N and zone 18N at 78 degrees west. Case points fall on both sides of the seam. Each zone has its own central meridian, at 81 and 75 degrees west, where scale error is smallest. Forcing every case into a single zone pushes points near the far edge to roughly four tenths of a percent scale error, about forty-two metres per ten kilometres measured.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The zone seam does not care where the county line is</text>
+  <text x="350" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">one jurisdiction, two projected coordinate systems, one unavoidable decision</text>
+  <path d="M74,86 C160,68 300,76 420,70 C520,66 600,80 646,94 L640,214 C540,238 420,228 300,236 C200,242 120,232 72,214 Z" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.6" opacity="0.6"/>
+  <line x1="352" y1="62" x2="352" y2="252" stroke="currentColor" stroke-width="1.8" opacity="0.7" stroke-dasharray="7 4"/>
+  <text x="352" y="58" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">78&#176;W zone seam</text>
+  <line x1="200" y1="86" x2="200" y2="230" stroke="currentColor" stroke-width="1.1" opacity="0.32" stroke-dasharray="3 3"/>
+  <line x1="504" y1="82" x2="504" y2="230" stroke="currentColor" stroke-width="1.1" opacity="0.32" stroke-dasharray="3 3"/>
+  <text x="200" y="248" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">CM 81&#176;W</text>
+  <text x="504" y="248" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">CM 75&#176;W</text>
+  <text x="200" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" opacity="0.8">UTM 17N</text>
+  <text x="504" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" opacity="0.8">UTM 18N</text>
+  <circle cx="120" cy="160" r="4" fill="currentColor" opacity="0.85"/>
+  <circle cx="188" cy="188" r="4" fill="currentColor" opacity="0.85"/>
+  <circle cx="262" cy="140" r="4" fill="currentColor" opacity="0.85"/>
+  <circle cx="318" cy="196" r="4" fill="currentColor" opacity="0.85"/>
+  <circle cx="404" cy="162" r="4" fill="currentColor" opacity="0.85"/>
+  <circle cx="470" cy="200" r="4" fill="currentColor" opacity="0.85"/>
+  <circle cx="548" cy="146" r="4" fill="currentColor" opacity="0.85"/>
+  <circle cx="606" cy="184" r="4" fill="currentColor" opacity="0.85"/>
+  <text x="350" y="284" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.8">Lock one zone and the far-edge cases carry ~0.4% scale error &#8212; 42 m per 10 km</text>
+  <text x="350" y="304" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">Let each case pick its own zone and the coordinates stop being comparable at all</text>
+  <text x="350" y="322" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">Neither is wrong; only the undocumented third option &#8212; mixing both &#8212; is</text>
 </svg>
 
 ## Prerequisites
@@ -240,6 +272,44 @@ assert dupes.empty, f"{len(dupes)} cases matched multiple counties — inspect o
 # log output:
 # WARNING | 7 cases matched 2 counties each; boundary layer has overlapping slivers at FIPS 37119/37025
 ```
+
+Everything the validation code above rejects has to go somewhere, and "somewhere" must be a named
+table rather than a dropped row. Three outcomes cover every case the gate can produce:
+
+<svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Routing diagram sending each geocoded case to analysis, to a zone-review quarantine table, or to a sliver-review queue" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Where Every Rejected Case Goes</title>
+  <desc>A routing diagram. Geocoded cases enter a combined zone-span and county-join gate. Three exits leave the gate. Cases inside the locked zone's plus or minus three degree span proceed to analysis, forty-one thousand five hundred and eighty-eight of them. Cases outside the span are written to a zone review quarantine table, four hundred and twelve of them. Cases that matched two counties because of overlapping boundary slivers go to a sliver review queue, seven of them. No case is silently dropped.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <defs>
+    <marker id="qz-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Every case exits through a named door</text>
+  <rect x="280" y="40" width="140" height="48" rx="7" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.5"/>
+  <text x="350" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Geocoded cases</text>
+  <text x="350" y="78" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.72">n = 42,007</text>
+  <line x1="350" y1="88" x2="350" y2="108" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#qz-arr)"/>
+  <rect x="250" y="110" width="200" height="56" rx="7" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.8" opacity="0.7"/>
+  <text x="350" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Zone span + county join</text>
+  <text x="350" y="152" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.72">one deterministic gate</text>
+  <path d="M350,166 L350,190 L115,190 L115,212" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#qz-arr)"/>
+  <path d="M350,166 L350,212" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#qz-arr)"/>
+  <path d="M350,166 L350,190 L585,190 L585,212" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#qz-arr)"/>
+  <rect x="20" y="214" width="190" height="62" rx="7" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55"/>
+  <text x="115" y="236" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">within &#177;3&#176; of the CM</text>
+  <text x="115" y="253" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">&#8594; analysis table</text>
+  <text x="115" y="269" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">n = 41,588</text>
+  <rect x="255" y="214" width="190" height="62" rx="7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.6"/>
+  <text x="350" y="236" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">outside the zone span</text>
+  <text x="350" y="253" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">&#8594; cases_zone_review</text>
+  <text x="350" y="269" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">n = 412</text>
+  <rect x="490" y="214" width="190" height="62" rx="7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.6"/>
+  <text x="585" y="236" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">matched two counties</text>
+  <text x="585" y="253" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">&#8594; sliver review queue</text>
+  <text x="585" y="269" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">n = 7</text>
+  <text x="350" y="304" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.7">41,588 + 412 + 7 = 42,007. The three counts reconciling to the input is itself the audit control.</text>
+</svg>
 
 ## Compliance Notes
 

@@ -10,6 +10,7 @@ Each section below corresponds to one stage of a single end-to-end surveillance 
 <svg viewBox="0 0 820 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="End-to-end disease-clustering surveillance pipeline architecture" style="width:100%;max-width:820px;display:block;margin:1.75rem auto">
   <title>Disease-Clustering Surveillance Pipeline Architecture</title>
   <desc>A horizontal data-flow pipeline with five governed stages. Stage one, governed ingestion: de-identification, audit logging and HIPAA/GDPR checks. Stage two, spatial preparation: CRS alignment, topology cleaning and spatial weights. Stage three, cluster detection, which fans out into four methods — Global and Local Moran's I, Getis-Ord Gi*, Ripley's K point-pattern analysis, and spatial scan statistics. Stage four, validation: FDR correction, drift detection and cross-validation. Stage five, operationalization: GeoJSON and GeoParquet output with provenance metadata. A compliance audit log runs underneath all stages.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="pa" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -173,6 +174,7 @@ Method selection follows directly from the geometry of the surveillance data and
 <svg viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision tree for selecting a spatial clustering method" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Spatial Clustering Method Selection</title>
   <desc>A decision tree. Start from validated CRS-aligned surveillance data, then branch on data geometry: aggregated polygons lead to a global-or-local choice (Global Moran's I, or Local Moran's I and Getis-Ord Gi*); point-level events lead to Ripley's K point pattern analysis; space-time surveillance leads to spatial scan statistics (SaTScan).</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -217,6 +219,96 @@ In practice the methods are layered, not chosen in isolation: a global test gate
 
 Detection answers *where* rates cluster; explaining *why* they cluster moves into spatial regression. When a covariate–incidence relationship is stable across the study area but the residuals stay spatially autocorrelated, [Spatial Lag and Spatial Error Regression Models](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/spatial-lag-and-error-regression/) restore valid inference with a single global spillover or error term. When the relationship itself varies over space — poverty predicting incidence strongly in one region and weakly in another — [Geographically Weighted Regression for Disease-Rate Modeling](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/geographically-weighted-regression/) fits a separate coefficient surface per location. Both consume the same weights object and CRS as the detection methods above.
 
+## When the Methods Disagree
+
+Running all four methods on one dataset is normal practice, and they will not always agree. That is
+not a defect to be resolved by picking the most convenient answer; it is information, because each
+method is sensitive to a different *shape* of excess risk. A disagreement tells you what shape the
+signal has, provided you know in advance what each method can and cannot see.
+
+<svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grid showing which spatial patterns each of five clustering methods can detect, from a focal excess to an emerging temporal signal" style="width:100%;max-width:720px;display:block;margin:1.75rem auto">
+  <title>What Each Method Can and Cannot See</title>
+  <desc>A capability grid with five methods as rows and four pattern shapes as columns. Global Moran's I is partial on a focal excess, strong on a diffuse gradient, partial on a linear corridor, and blind to emergence in time. Local Moran's I detects a focal excess and a linear corridor well, is partial on a diffuse gradient, and blind in time. Getis-Ord Gi star detects a focal excess, is partial on gradients and corridors, and blind in time. Ripley's K detects a focal excess, is blind to a diffuse gradient, partial on corridors, and blind in time. The spatial scan detects a focal excess and emergence in time, is blind to a diffuse gradient, and partial on corridors.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="360" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Each method is tuned to a different shape of excess risk</text>
+  <text x="360" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">a disagreement between two rows is evidence about the shape, not a tie to be broken</text>
+  <text x="340" y="64" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">focal</text>
+  <text x="340" y="77" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">excess</text>
+  <text x="440" y="64" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">diffuse</text>
+  <text x="440" y="77" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">gradient</text>
+  <text x="540" y="64" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">linear</text>
+  <text x="540" y="77" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">corridor</text>
+  <text x="640" y="64" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">emerging</text>
+  <text x="640" y="77" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">in time</text>
+  <text x="16" y="108" font-size="10" font-weight="700" fill="currentColor">Global Moran's I</text>
+  <circle cx="340" cy="104" r="9" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="440" cy="104" r="9" fill="currentColor" fill-opacity="0.8" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="540" cy="104" r="9" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="640" cy="104" r="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="16" y="150" font-size="10" font-weight="700" fill="currentColor">Local Moran's I (LISA)</text>
+  <circle cx="340" cy="146" r="9" fill="currentColor" fill-opacity="0.8" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="440" cy="146" r="9" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="540" cy="146" r="9" fill="currentColor" fill-opacity="0.8" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="640" cy="146" r="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="16" y="192" font-size="10" font-weight="700" fill="currentColor">Getis-Ord Gi*</text>
+  <circle cx="340" cy="188" r="9" fill="currentColor" fill-opacity="0.8" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="440" cy="188" r="9" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="540" cy="188" r="9" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="640" cy="188" r="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="16" y="234" font-size="10" font-weight="700" fill="currentColor">Ripley's K</text>
+  <circle cx="340" cy="230" r="9" fill="currentColor" fill-opacity="0.8" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="440" cy="230" r="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <circle cx="540" cy="230" r="9" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="640" cy="230" r="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="16" y="276" font-size="10" font-weight="700" fill="currentColor">Spatial scan statistic</text>
+  <circle cx="340" cy="272" r="9" fill="currentColor" fill-opacity="0.8" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="440" cy="272" r="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <circle cx="540" cy="272" r="9" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="640" cy="272" r="9" fill="currentColor" fill-opacity="0.8" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="188" cy="302" r="7" fill="currentColor" fill-opacity="0.8" stroke="currentColor" stroke-width="1.3"/>
+  <text x="202" y="306" font-size="9.5" fill="currentColor" opacity="0.8">detects it</text>
+  <circle cx="330" cy="302" r="7" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.3"/>
+  <text x="344" y="306" font-size="9.5" fill="currentColor" opacity="0.8">partial &#8212; depends on scale</text>
+  <circle cx="530" cy="302" r="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.5"/>
+  <text x="544" y="306" font-size="9.5" fill="currentColor" opacity="0.8">structurally blind</text>
+</svg>
+
+Read the grid down a column rather than across a row and the disagreements become diagnostic.
+
+**A global test that fires while every local test is quiet** points at the diffuse-gradient column.
+Moran's I is the only method in the catalogue that is genuinely strong there, because it summarises
+covariance across the whole map rather than searching for a bounded excess. A significant global I
+with no LISA cluster and no scan cluster usually means a smooth regional trend — an
+urban-to-rural gradient, an age structure, a testing-intensity slope — and the correct next step is
+a regression that models the trend rather than a search for a cluster that does not exist. Treating
+it as a failed cluster hunt is how a real ecological gradient gets reported as "no signal".
+
+**Local tests that fire while the global test is quiet** point the other way. A handful of LISA or
+Gi\* clusters against a non-significant global I is the signature of a genuinely local phenomenon
+sitting in an otherwise unstructured map — precisely the case surveillance exists to catch. The
+global test is quiet because two or three tracts cannot move a statistic computed over eight
+hundred. Any workflow that gates the local analysis on a significant global result will miss this
+case entirely, which is why the global test belongs in the report as context and never as a
+precondition.
+
+**The scan firing alone** points at the time column, and it is the only method in the grid that can.
+Purely spatial methods evaluate one snapshot; an excess that is unremarkable in cumulative counts
+but concentrated in the last three weeks is invisible to all four of the others. If the scan is the
+only method flagging a location, check the temporal window before concluding it is a false
+positive — the disagreement is often the entire finding.
+
+**Ripley's K disagreeing with the areal methods** is usually a scale statement rather than a
+contradiction. K works on points and reports the distances at which clustering occurs; LISA and
+Gi\* work on polygons and report where. When K shows clear excess at 400 m and the areal methods
+show nothing, the cluster is smaller than the aggregation unit, and the honest conclusion is that
+the tract geometry has averaged the signal away — a modifiable-areal-unit result, not a null one.
+
+The operational rule that falls out of all four cases is to record every method's verdict, not just
+the one that agreed with the hypothesis. A surveillance report that says "Gi\* flagged three tracts"
+is much weaker than one that says "Gi\* flagged three tracts, global I was non-significant, and the
+scan placed the same excess in the last four weeks" — the second is a shape, and a shape is
+something an investigation can act on.
+
 ## Threshold Tuning, Validation & Operationalization
 
 Statistical significance alone does not dictate operational action. Production systems must integrate threshold tuning and model validation protocols that balance sensitivity against false discovery rates. Local statistics test one hypothesis per spatial unit, so a 1,000-county surface tested at $\alpha = 0.05$ yields roughly 50 false hotspots by chance alone. Correct for this with a false-discovery-rate procedure rather than a raw cutoff: rank the $m$ local p-values and retain those satisfying the Benjamini–Hochberg criterion,
@@ -247,6 +339,23 @@ def bh_significant(pvals, alpha=0.05):
 Beyond per-run correction, automated pipelines should implement drift detection to monitor shifts in spatial weights stability and demographic covariate distributions; a quietly changing denominator population will manufacture a "cluster" that is really a census revision. Cross-validation against historical baselines distinguishes a genuine emerging signal from recurring seasonal structure. In near-real-time surveillance architectures, reporting delays must be addressed through nowcasting algorithms, temporal smoothing, and adaptive windowing to prevent premature cluster declarations or missed emerging signals.
 
 Final outputs must be serialized into standardized formats with embedded provenance metadata, ensuring seamless handoff to dashboarding platforms and interagency data exchange frameworks. Prefer GeoParquet for analytical handoff — it preserves column types, CRS, and bounding box, and reads column-selectively at scale — and reserve GeoJSON for web-tier consumption where human-readability matters more than size. Every serialized artifact should carry the same ISO 19115 lineage block and SHA-256 configuration hash recorded at ingestion, closing the audit loop. Where a downstream accessibility analysis consumes these cluster surfaces — for example pairing a confirmed hotspot with [Healthcare Access & Network Analysis Automation](https://www.spatial-epidemiology.org/healthcare-access-network-analysis-automation/) to size the response — the provenance metadata is what lets the two pipelines be reconciled after the fact. Any surface bound for external publication must first pass through [Privacy-Preserving Spatial Analytics](https://www.spatial-epidemiology.org/privacy-preserving-spatial-analytics/): a hotspot choropleth built on small numerators can re-identify individuals, so small-count suppression or noise infusion is applied to the released layer, not the internal one.
+
+### A note on reporting order
+
+The order in which results are written up is not cosmetic. A surveillance report that opens with a
+map and closes with the method has already told the reader what to believe before telling them how
+much to believe it, and in practice the method section is then read by nobody. Lead instead with
+the question the analysis was commissioned to answer, state the governed inputs and the aggregation
+unit, give the methods and their parameters, and only then show the map. Readers who need the
+headline will still find it in ten seconds; readers who have to defend it will find the parameters
+in the same place every time.
+
+Two items belong in every write-up regardless of which method produced the finding. The first is
+the negative result: methods that were run and did not fire are evidence, and omitting them turns
+a multi-method analysis into a single-method one chosen after the fact. The second is the sample
+the statistic actually consumed, which is rarely the sample that was collected — records lost to
+geocoding, to disclosure suppression, or to a disconnected weights graph all reduce it, and the
+difference between the two numbers is exactly what a reviewer will ask about first.
 
 ## Production Implementation Checklist
 

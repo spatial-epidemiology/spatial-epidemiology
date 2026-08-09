@@ -28,6 +28,7 @@ A single request flows through a cache lookup that resolves to a hit or a miss; 
 <svg viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Content-addressed cache flow for OSRM route matrices: a coordinate pair is hashed, looked up, and only cache misses reach the engine before being stored" style="width:100%;max-width:780px;display:block;margin:1.5rem auto">
   <title>Content-Addressed Cache Flow for OSRM Route Matrices</title>
   <desc>A left-to-right flow. A coordinate pair is rounded, sorted, and hashed with the profile and engine version into a stable key. The key hits a cache lookup, which branches: a hit returns the stored duration directly to the matrix; a miss calls the OSRM table service, and the returned duration is written back to the cache store before it is appended to the matrix. Only misses consume engine time.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="cache-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -67,6 +68,39 @@ A single request flows through a cache lookup that resolves to a hit or a miss; 
   <text x="679" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">OD matrix</text>
   <text x="679" y="260" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.72">assembled</text>
   <text x="390" y="292" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.65">Only cache misses reach the engine; hits return stored durations, so a re-run recomputes just the changed pairs</text>
+</svg>
+
+The size of the problem is what forces caching, and it grows in a way that surprises people the
+first time they scale a pilot to a whole state:
+
+<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quadratic growth of origin-destination pair count and wall-clock time as the number of origins increases" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>Why an OD Matrix Stops Being Free</title>
+  <desc>A curve of origin-destination pair count against the number of origins for a fixed set of 340 facilities. At 500 origins the matrix holds 170,000 pairs and takes about four minutes. At 2,000 origins it holds 680,000 pairs and takes seventeen minutes. At 8,000 census block groups it holds 2.7 million pairs and takes over an hour, which no longer fits inside a nightly window. The growth is linear in origins but the constant is the facility count, so the practical limit arrives sooner than expected.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The point at which the matrix stops fitting in the nightly window</text>
+  <text x="330" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">340 facilities held fixed &#183; OSRM table service, 8 workers</text>
+  <line x1="80" y1="252" x2="80" y2="62" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="80" y1="252" x2="632" y2="252" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="70" y="256" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="70" y="193" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">1M</text>
+  <text x="70" y="130" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">2M</text>
+  <text x="70" y="67" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">3M</text>
+  <line x1="80" y1="130" x2="626" y2="130" stroke="currentColor" stroke-width="1" opacity="0.14" stroke-dasharray="4 4"/>
+  <line x1="80" y1="193" x2="626" y2="193" stroke="currentColor" stroke-width="1" opacity="0.14" stroke-dasharray="4 4"/>
+  <path d="M80,252 L148,241 L216,209 L284,177 L352,145 L420,113 L488,81 L556,70" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <circle cx="114" cy="241" r="5" fill="currentColor" opacity="0.9"/>
+  <text x="122" y="233" font-size="9" font-weight="700" fill="currentColor">500 origins &#183; 170k pairs &#183; 4 min</text>
+  <circle cx="216" cy="209" r="5" fill="currentColor" opacity="0.9"/>
+  <text x="226" y="201" font-size="9" font-weight="700" fill="currentColor">2,000 &#183; 680k &#183; 17 min</text>
+  <circle cx="488" cy="81" r="6.5" fill="currentColor" opacity="1"/>
+  <text x="480" y="73" text-anchor="end" font-size="9" font-weight="700" fill="currentColor">8,000 block groups &#183; 2.7M &#183; 68 min</text>
+  <rect x="80" y="62" width="546" height="26" fill="currentColor" fill-opacity="0.08" stroke="none"/>
+  <text x="600" y="104" text-anchor="end" font-size="9" font-weight="700" fill="currentColor" opacity="0.8">beyond the nightly window</text>
+  <text x="80" y="272" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="284" y="272" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">3,000</text>
+  <text x="488" y="272" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">6,000</text>
+  <text x="330" y="292" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">origins requested</text>
+  <text x="330" y="312" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">Nothing about the code changed between the first and last point &#8212; only the extent</text>
 </svg>
 
 ## Prerequisites
@@ -196,6 +230,43 @@ def purge_stale(conn, current_version: str):
 ```
 
 The engine-specific timeout and retry handling that protects each miss's HTTP call is covered in [handling API timeouts in batch OSM routing](https://www.spatial-epidemiology.org/healthcare-access-network-analysis-automation/batch-routing-error-handling/handling-api-timeouts-in-batch-osm-routing/); the cache sits in front of that retry layer, so a cached hit never risks a timeout at all.
+
+Cache correctness is entirely a question of what goes into the key. A key that omits any input the
+route depends on will happily return yesterday's answer for today's network:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Components of a route cache key and what breaks when each is omitted" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Everything the Cache Key Has to Contain</title>
+  <desc>A cache key assembled from five components: the origin and destination node identifiers, the routing profile, the OSM extract vintage, the impedance parameter set, and the OSRM version. Below each component is the failure that results from leaving it out — a wrong pair, a walking time served for a driving query, routes over a road that no longer exists, silently different speed assumptions, and results that change when the engine is upgraded with no input change to explain it.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Five components, and what each one prevents</text>
+  <rect x="20" y="60" width="120" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <text x="80" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">origin_node</text>
+  <text x="80" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">dest_node</text>
+  <rect x="152" y="60" width="120" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <text x="212" y="91" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">profile</text>
+  <rect x="284" y="60" width="120" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <text x="344" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">osm_extract</text>
+  <text x="344" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">vintage</text>
+  <rect x="416" y="60" width="120" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <text x="476" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">impedance</text>
+  <text x="476" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">params hash</text>
+  <rect x="548" y="60" width="120" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <text x="608" y="91" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">osrm_version</text>
+  <text x="80" y="146" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">omit it and you</text>
+  <text x="80" y="160" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">get another pair</text>
+  <text x="212" y="146" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">omit it and a walk</text>
+  <text x="212" y="160" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">answers a drive</text>
+  <text x="344" y="146" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">omit it and you route</text>
+  <text x="344" y="160" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">over a closed road</text>
+  <text x="476" y="146" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">omit it and speeds</text>
+  <text x="476" y="160" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">change unrecorded</text>
+  <text x="608" y="146" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">omit it and an upgrade</text>
+  <text x="608" y="160" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">moves every number</text>
+  <rect x="20" y="188" width="648" height="52" rx="7" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.6"/>
+  <text x="344" y="212" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">sha256(origin | dest | profile | extract_vintage | impedance_hash | osrm_version)</text>
+  <text x="344" y="230" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">one key, and a cache hit now means the same question, not merely the same endpoints</text>
+  <text x="350" y="272" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">A cache without the last three components is a reproducibility bug that presents as a performance win</text>
+</svg>
 
 ## Compliance Notes
 

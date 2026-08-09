@@ -17,6 +17,7 @@ At a glance, the generation pipeline proceeds through six deterministic stages:
 <svg viewBox="0 0 938 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six-stage drive-time isochrone generation pipeline" style="width:100%;max-width:938px;display:block;margin:1.5rem auto">
   <title>Drive-Time Isochrone Generation Pipeline</title>
   <desc>Six stages connected left to right: Extract and project road network, Validate topology and snap facilities, Calibrate impedance (speeds, turn penalties), Compute travel-time matrix (Dijkstra), Extract and clean isochrone polygons, and Validate against ground truth (MAE / RMSE).</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -61,6 +62,7 @@ A drive-time isochrone is the set of all locations reachable from (or to) a faci
 <svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of a Euclidean buffer and a drive-time isochrone around the same clinic, separated by a river barrier" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Euclidean Buffer vs. Drive-Time Isochrone</title>
   <desc>Two panels around the same clinic. Left: a Euclidean buffer is a perfect circle that reaches straight across a river with no bridge, falsely counting an unreachable settlement as covered. Right: a drive-time isochrone is an irregular boundary that follows the road network, bends around the river, excludes the same settlement, and reaches further along a fast corridor — a truthful catchment.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <pattern id="riverHatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
       <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.1" opacity="0.35"/>
@@ -128,6 +130,7 @@ Three assumptions must hold for the output to be defensible in a public health c
 <svg viewBox="0 0 940 506" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision flowchart for selecting an impedance model and graph algorithm" style="width:100%;max-width:940px;display:block;margin:1.5rem auto">
   <title>Impedance Model &amp; Graph Algorithm Selection</title>
   <desc>A top-down decision tree. Starting from the routing requirement, branch on travel mode (pedestrian uses a walk-speed network with Dijkstra), then on destination cardinality (over 100k cells offloads to an OSRM or Valhalla matrix), then on congestion sensitivity (peak-hour needs time-of-day speed profiles with time-dependent Dijkstra or contraction hierarchies), then on facility count (many facilities use a multi-source super-source Dijkstra, a single facility uses single-source Dijkstra with static speed-limit weights).</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr2" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>

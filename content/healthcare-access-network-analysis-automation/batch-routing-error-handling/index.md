@@ -27,6 +27,7 @@ Each failure is triaged into exactly one branch *before* any retry budget is spe
 <svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline lane in which a routing request flows from validation through dispatch; failures branch into a classifier that splits transient and permanent faults, both feeding a batch failure counter that drives the circuit breaker and audit log" style="width:100%;max-width:800px;display:block;margin:1.5rem auto">
   <title>Batch Routing Failure-Handling Lane</title>
   <desc>A horizontal pipeline lane. An OD request passes a validation gate, is dispatched to the routing engine, and either succeeds and is written to the result set, or fails and enters a classifier. The classifier splits the failure into a transient branch (exponential backoff with jitter, looping back to dispatch) and a permanent branch (fallback handler — Euclidean estimate or manual review). Both branches increment a single batch failure counter, which feeds the circuit breaker and the append-only audit log running underneath the whole lane.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="brl-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -108,6 +109,7 @@ Each failed OD calculation is triaged into exactly one branch before any retry b
 <svg viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision flow that classifies a failed routing request as transient or permanent and routes it to retry, fallback, or circuit breaker" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Error Classification Decision Flow</title>
   <desc>A routing failure is classified by error type. Transient errors (HTTP 502, 503, 504, timeouts, DNS drops) enter exponential backoff with jitter; if retries remain the request is re-queued, otherwise it is recorded as exhausted. Permanent errors (HTTP 400, 404, invalid coordinates, disconnected graph) skip retries and go straight to the fallback handler for Euclidean estimation or manual review. Both exhausted and permanent outcomes increment the batch failure counter, which feeds the circuit breaker and the append-only audit log.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="ecf-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -165,6 +167,7 @@ The circuit breaker moves between three states based on the rolling failure rate
 <svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Circuit breaker state machine for batch routing error handling" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>Circuit Breaker State Machine</title>
   <desc>A state machine with three states laid out left to right. Closed: requests succeed and a self-loop keeps it Closed; when the failure rate exceeds the threshold it transitions to Open. Open: after the cooldown window elapses it moves to Half-Open. Half-Open: a successful probe request returns it to Closed, while a failed probe sends it back to Open.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -183,9 +186,9 @@ The circuit breaker moves between three states based on the rolling failure rate
   <text x="600" y="162" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">single probe</text>
   <text x="600" y="177" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">request</text>
   <line x1="200" y1="145" x2="280" y2="145" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr)"/>
-  <text x="240" y="137" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.6">failures &gt; threshold</text>
+  <text x="240" y="112" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.6">failures &gt; threshold</text>
   <line x1="440" y1="145" x2="520" y2="145" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr)"/>
-  <text x="480" y="137" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.6">cooldown elapses</text>
+  <text x="480" y="112" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.6">cooldown elapses</text>
   <path d="M600,120 L600,60 L120,60 L120,120" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr)"/>
   <text x="360" y="52" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.6">probe succeeds → reset to Closed</text>
   <path d="M600,190 L600,250 L360,250 L360,190" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr)"/>

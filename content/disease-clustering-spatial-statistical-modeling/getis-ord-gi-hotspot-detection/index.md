@@ -30,6 +30,7 @@ The Gi* z-score for each feature places it on a signed significance scale: high 
 <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gi* z-score scale mapping features to hotspot, coldspot, or not-significant classifications" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Gi* z-score Classification Scale</title>
   <desc>A signed z-score axis from negative to positive. Features with z below the lower critical value (about minus 1.96) are coldspots, features with z above the upper critical value (about plus 1.96) are hotspots, and features between the two thresholds are not statistically significant. Three small neighborhood grids illustrate each case: a focal cell surrounded by low values, by mixed values, and by high values.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="gi-axis-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -115,6 +116,7 @@ The implementation that follows realizes this five-stage pipeline:
 <svg viewBox="0 0 780 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five-stage Getis-Ord Gi* hotspot detection pipeline" style="width:100%;max-width:780px;display:block;margin:1.5rem auto">
   <title>Getis-Ord Gi* Hotspot Detection Pipeline</title>
   <desc>Five stages connected left to right: Aggregate (areal units, project CRS), Build Weights W (row-standardized), Compute Gi* (z-score per feature), FDR Correction (Benjamini-Hochberg), and Classify (hotspots and coldspots).</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -247,6 +249,68 @@ Four parameters drive Gi* output; each must be chosen against the surveillance c
 - **Neighborhood size (`k` or bandwidth).** Overly dense neighborhoods dilute localized intensity into the regional mean; sparse neighborhoods amplify noise and edge effects. For continuous surveillance, use adaptive bandwidths that scale with population density rather than a fixed Euclidean radius — radius calibration and kernel decay functions are detailed in [Optimizing Bandwidth for Getis-Ord Gi* Heatmaps](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/getis-ord-gi-hotspot-detection/optimizing-bandwidth-for-getis-ord-gi-heatmaps/).
 - **Significance threshold and FDR strategy.** Apply Benjamini-Hochberg FDR at a documented alpha (commonly 0.05). Run a sensitivity analysis across several `k` values or contiguity thresholds and confirm that the set of significant hotspots is stable; clusters that appear only at a single parameter setting are candidates for review, not action.
 
+## Gi* and Local Moran's I Are Not Interchangeable
+
+The two statistics are computed from the same weights matrix on the same variable, they are reported
+on the same map, and they are routinely treated as alternative renderings of one result. They are
+not. They answer different questions, and the difference shows up on exactly the units a
+surveillance programme cares most about.
+
+Gi\* asks whether the *sum of values in a neighbourhood*, including the unit itself, is higher than
+you would expect if the values were shuffled at random. It is a statement about a neighbourhood's
+total. Local Moran's I asks whether a unit's value *covaries* with its neighbours' values — whether
+it is like them, or strikingly unlike them. It is a statement about similarity. A high value
+surrounded by high values scores strongly on both. Everything else diverges.
+
+<svg viewBox="0 0 700 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The same tract layer classified by Getis-Ord Gi star and by local Moran's I, with the tracts that disagree circled" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Same Data Classified Two Ways</title>
+  <desc>Two identical six-by-five tract grids. The left grid, classified by Getis-Ord Gi star, shows a contiguous block of hot tracts in the upper right and nothing else. The right grid, classified by local Moran's I, shows the same high-high block, plus a cold-cold block in the lower left that Gi star did not distinguish, plus two isolated high-low outlier tracts, circled, which Gi star leaves unflagged because their neighbourhood totals are ordinary.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">One dataset, two classifications, three disagreements</text>
+  <text x="142" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Getis-Ord Gi*</text>
+  <text x="502" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Local Moran's I</text>
+  <rect x="40" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="74" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="108" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="142" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="176" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="210" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="40" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="74" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="108" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="142" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="176" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="210" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="40" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="74" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="108" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="142" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="176" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="210" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="40" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="74" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="108" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="142" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="176" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="210" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="40" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="74" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="108" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="142" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="176" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="210" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="400" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="434" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="468" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="502" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="536" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="570" y="76" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="400" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="434" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="468" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="502" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="536" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="570" y="110" width="34" height="34" fill="currentColor" fill-opacity="0.55" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="400" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="434" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="468" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="502" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="536" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="570" y="144" width="34" height="34" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="400" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="434" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="468" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="502" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="536" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="570" y="178" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <rect x="400" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="434" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="468" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="502" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="536" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><rect x="570" y="212" width="34" height="34" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+  <circle cx="451" cy="127" r="18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.85" stroke-dasharray="5 3"/>
+  <circle cx="587" cy="161" r="18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.85" stroke-dasharray="5 3"/>
+  <text x="142" y="268" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.78">one hot block, nothing else</text>
+  <text x="502" y="268" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.78">same block + a cold block + 2 outliers</text>
+  <text x="350" y="298" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">The circled tracts are high values inside ordinary neighbourhoods &#8212; invisible to Gi* by construction</text>
+  <text x="350" y="316" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">and they are exactly the units an outbreak investigation wants to see first</text>
+</svg>
+
+Three consequences follow, and each has bitten a real surveillance programme.
+
+**Gi\* cannot report a spatial outlier.** A tract with a sharp excess whose neighbours are ordinary
+produces a neighbourhood sum barely above expectation, so its z-score is unremarkable. Local
+Moran's I classifies the same tract as high-low — a genuine anomaly worth a phone call. If the
+programme's brief includes "find single-facility or single-institution outbreaks", Gi\* alone is the
+wrong instrument.
+
+**Gi\* does not distinguish a cold cluster from an unremarkable one in the same way.** It reports
+low-sum neighbourhoods as significantly cold, which is useful, but it has no notion of a low value
+sitting among high ones. In screening-coverage work that low-high case is often the operational
+finding: the one tract in a well-covered region that is being missed.
+
+**Their significance masks differ even where they agree.** Because Gi\* includes the focal unit in
+its own sum while local Moran's I does not, the two statistics have different variances and
+therefore different tails on identical data. Reporting "significant at 0.05" from each without
+saying which is which invites a reviewer to compare counts that are not comparable.
+
+The practical recommendation is to compute both, always, and to publish them as two layers rather
+than one. They cost the same weights matrix and one extra pass over the data. When they agree, the
+finding is robust to the choice of statistic — which is itself worth stating. When they disagree,
+the disagreement localises the type of anomaly, and that is more information than either layer
+carries alone.
+
 ## Edge Cases & Failure Modes
 
 - **Island polygons.** Contiguity weights produce features with zero neighbors (`w.islands`), which yield `NaN` z-scores that propagate through downstream joins. Detect islands via `w.islands` and fall back to KNN, or attach a domain-justified nearest-neighbor injection — never silently drop them.
@@ -263,6 +327,22 @@ Federal audit and inter-agency data-sharing protocols require that any published
 - **Configuration logging.** Record weights type, `k`/bandwidth, `fdr_alpha`, permutation count, seed, CRS EPSG code, temporal window, and aggregation method in a metadata registry. Hash the input geometry file and the configuration block with SHA-256 and attach both hashes to every output.
 - **Output schema.** Emit explicit, documented columns — `gi_z_score`, `gi_p_raw`, `gi_p_fdr`, `gi_significant`, `gi_cluster_type` — alongside the stable ID, and write ISO 19115 lineage metadata (projection, source, processing steps) with the file. Prefer serialization formats covered in [Spatial Data Types & Formats](https://www.spatial-epidemiology.org/spatial-epidemiology-fundamentals-data-standards/spatial-data-types-formats/) so provenance survives interagency handoff.
 - **Validation cross-check.** When the surveillance program also holds point-level data, cross-validate Gi* areal hotspots against [K-Function & Point Pattern Analysis](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/k-function-point-pattern-analysis/) to confirm that detected clustering is not an artifact of population heterogeneity.
+
+### Reporting a hotspot so it can be acted on
+
+A flagged tract is the beginning of an investigation, not its conclusion, and the fields that make
+it actionable are cheap to emit at the moment the statistic is computed. Alongside the z-score and
+the corrected p-value, record the neighbourhood that produced the score — the list of unit
+identifiers inside the band — and the count and expected count that went into it. An investigator
+who receives only a z-score has to reconstruct the neighbourhood by hand before they can decide
+whether the cluster spans a jurisdictional boundary or sits inside a single service area.
+
+It is equally worth recording what the tract's own value contributed relative to its neighbours.
+Because Gi\* includes the focal unit in its sum, a high score can come from a genuinely elevated
+neighbourhood or from one very high unit dragging an otherwise ordinary neighbourhood upward. Those
+two situations call for different responses, and the ratio of the focal value to the neighbourhood
+mean distinguishes them in a single number that costs nothing to compute and is impossible to
+recover later.
 
 ## Production Readiness Checklist
 

@@ -20,6 +20,45 @@
     });
   }
 
+  /* ---------- Theme toggle ----------
+     The <head> script has already resolved data-theme before first paint, so
+     this only wires the control: flip the attribute, persist the choice, and
+     keep following the OS preference for visitors who never chose. */
+  function initThemeToggle() {
+    var btn = document.querySelector("[data-theme-toggle]");
+    if (!btn) return;
+    var root = document.documentElement;
+
+    var label = function () {
+      var dark = root.getAttribute("data-theme") === "dark";
+      btn.setAttribute("aria-label", dark ? "Switch to the light theme" : "Switch to the dark theme");
+      btn.setAttribute("title", dark ? "Switch to the light theme" : "Switch to the dark theme");
+    };
+    label();
+
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+      label();
+    });
+
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onOS = function (e) {
+      var stored = null;
+      try {
+        stored = localStorage.getItem("theme");
+      } catch (err) {}
+      if (stored) return; // an explicit choice outranks the OS
+      root.setAttribute("data-theme", e.matches ? "dark" : "light");
+      label();
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onOS);
+    else if (mq.addListener) mq.addListener(onOS);
+  }
+
   /* ---------- Copy-to-clipboard buttons on code blocks ---------- */
   var COPY_ICON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
@@ -206,6 +245,7 @@
   }
 
   function init() {
+    initThemeToggle();
     initNav();
     initCopyButtons();
     initTaskLists();

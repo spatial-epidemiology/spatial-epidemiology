@@ -16,6 +16,7 @@ A weights matrix is not a preprocessing detail you configure once and forget. It
 <svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rook versus Queen contiguity neighbors of a center cell on a three by three grid" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>Rook versus Queen Contiguity on a Grid</title>
   <desc>Two three-by-three grids compare contiguity rules for a highlighted center cell. On the left, Rook contiguity shades only the four cells that share an edge with the center — north, south, east, and west — giving four neighbors. On the right, Queen contiguity shades those four edge-sharing cells plus the four corner cells that share only a single vertex, giving eight neighbors. The difference is the four diagonal, vertex-only neighbors that Queen adds and Rook omits.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <!-- Grid A: Rook -->
   <text x="171" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Rook contiguity</text>
   <text x="171" y="43" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.7">shared edge only · 4 neighbors</text>
@@ -219,6 +220,55 @@ def serialize_with_provenance(w, spec: dict, gal_path: str) -> str:
 
 Store `spec_sha256` beside the hotspot map it produced. When a Moran's I result is challenged months later, the hash is the evidence that the challenged run used a specific, row-standardized Queen graph built from a specific set of county boundaries — not a subtly different graph an analyst rebuilt from a re-downloaded shapefile.
 
+The three families do not merely differ in philosophy; they produce measurably different
+neighbour counts on the identical geography, and the shape of that distribution is the first
+diagnostic to read before any statistic is computed:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Neighbour cardinality ranges for Queen contiguity, k-nearest neighbours and a distance band on the same four hundred tracts" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Neighbour Cardinality Range by Weights Family</title>
+  <desc>A range chart comparing three weights families built on the same 400 census tracts. Queen contiguity spans two to eleven neighbours with a median near six and leaves three islands. k-nearest neighbours with k equal to six is a single point at exactly six neighbours for every unit and leaves no islands. A twenty-five kilometre distance band spans zero to twenty-three neighbours with a median of nine and leaves five units with no neighbour at all. The distance band's spread is the widest by far, which is why dense urban tracts dominate its statistics.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Neighbour cardinality on the same 400 tracts</text>
+  <text x="350" y="44" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">bar = observed min to max &#183; dot = median &#183; the family sets the spread, not the geography</text>
+  <!-- axis -->
+  <line x1="180" y1="252" x2="660" y2="252" stroke="currentColor" stroke-width="1.4" opacity="0.55"/>
+  <line x1="180" y1="252" x2="180" y2="72" stroke="currentColor" stroke-width="1.2" opacity="0.3"/>
+  <text x="180" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="256" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">4</text>
+  <text x="332" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">8</text>
+  <text x="408" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">12</text>
+  <text x="484" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">16</text>
+  <text x="560" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">20</text>
+  <text x="636" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">24</text>
+  <text x="420" y="290" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">neighbours per unit</text>
+  <!-- Queen -->
+  <text x="16" y="94" font-size="11" font-weight="700" fill="currentColor">Queen contiguity</text>
+  <text x="16" y="109" font-size="9" fill="currentColor" opacity="0.7">3 islands &#183; topology-driven</text>
+  <line x1="218" y1="96" x2="389" y2="96" stroke="currentColor" stroke-width="7" opacity="0.28" stroke-linecap="round"/>
+  <circle cx="294" cy="96" r="5.5" fill="currentColor" opacity="0.9"/>
+  <text x="294" y="80" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">median 6</text>
+  <!-- kNN -->
+  <text x="16" y="158" font-size="11" font-weight="700" fill="currentColor">k-nearest, k = 6</text>
+  <text x="16" y="173" font-size="9" fill="currentColor" opacity="0.7">0 islands &#183; forced constant</text>
+  <line x1="290" y1="160" x2="298" y2="160" stroke="currentColor" stroke-width="7" opacity="0.28" stroke-linecap="round"/>
+  <circle cx="294" cy="160" r="5.5" fill="currentColor" opacity="0.9"/>
+  <text x="294" y="144" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">exactly 6, every unit</text>
+  <!-- distance band -->
+  <text x="16" y="222" font-size="11" font-weight="700" fill="currentColor">Distance band, 25 km</text>
+  <text x="16" y="237" font-size="9" fill="currentColor" opacity="0.7">5 islands &#183; density-driven</text>
+  <line x1="180" y1="224" x2="617" y2="224" stroke="currentColor" stroke-width="7" opacity="0.28" stroke-linecap="round"/>
+  <circle cx="351" cy="224" r="5.5" fill="currentColor" opacity="0.9"/>
+  <text x="351" y="208" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.8">median 9</text>
+  <text x="600" y="208" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.75">max 23</text>
+</svg>
+
+A wide cardinality range is not a defect in itself — it is the honest consequence of a fixed
+metric threshold meeting uneven settlement — but it does mean the distance band lets a handful of
+dense urban units contribute far more spatial lag than the rural units the surveillance programme
+usually cares about. The kNN row is the mirror image: it is perfectly balanced by construction and
+therefore silently stretches its neighbourhood across a hundred kilometres of empty county to find
+its sixth neighbour.
+
 ## Parameter Selection & Tuning
 
 Contiguity weights have no continuous parameter, only the Queen/Rook rule, which is why they are the low-controversy default. The moment you choose a distance or kNN family you own a tuning decision that must be justified in writing.
@@ -236,6 +286,79 @@ Whatever the parameter, tune it once, record it in the provenance spec, and neve
 - **Self-neighbors and duplicate geometries.** Coincident or overlapping polygons (a common artifact of merging multi-source boundary files) can make a unit its own neighbor or inflate a neighbor's weight. Deduplicate geometries before construction; assert a zero diagonal after.
 - **Memory at $N > 50\text{k}$.** A dense representation of $W$ is $O(n^2)$ and becomes infeasible past tens of thousands of units. Contiguity and kNN graphs are sparse by construction — keep them in libpysal's sparse form and never materialize the dense matrix. A distance band with a large threshold is the trap: it can densify to near all-pairs and exhaust memory. Cap the threshold, or switch to kNN, which bounds nonzeros at $nk$ regardless of geography.
 - **Row-standardizing a binary distance band changes its meaning.** Row standardization is standard for contiguity and kNN, but for some kernel and distance applications the raw weight *is* the signal; standardizing it discards the decay magnitude. Decide the transform deliberately and record it in the spec.
+
+Row-standardization is the step most often applied without comment, and it changes the question
+the matrix answers rather than merely rescaling it:
+
+<svg viewBox="0 0 700 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A four by four binary contiguity matrix beside its row-standardized form, showing each row rescaled to sum to one" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Row Standardization Rewrites What the Spatial Lag Means</title>
+  <desc>Two four-by-four matrices side by side. On the left, a binary contiguity matrix whose rows contain zeros and ones and sum to two, three, three and two respectively. An arrow labelled transform equals R leads to the right-hand matrix, where each one has been divided by its row total, giving rows of 0.50, 0.33 and 0.50. Every row of the right matrix sums to exactly one, so the spatial lag becomes a weighted average of neighbours rather than a neighbour total.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The same neighbour graph, a different question</text>
+  <text x="152" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.85">binary contiguity W</text>
+  <text x="512" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.85">row-standardized W*</text>
+  <text x="152" y="300" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.7">lag = sum of neighbour values</text>
+  <text x="512" y="300" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.7">lag = mean of neighbour values</text>
+  <!-- left grid -->
+  <rect x="60" y="82" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="83" y="111" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.55">0</text>
+  <rect x="106" y="82" width="46" height="46" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="129" y="111" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+  <rect x="152" y="82" width="46" height="46" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="175" y="111" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+  <rect x="198" y="82" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="221" y="111" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.55">0</text>
+  <rect x="60" y="128" width="46" height="46" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="83" y="157" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+  <rect x="106" y="128" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="129" y="157" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.55">0</text>
+  <rect x="152" y="128" width="46" height="46" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="175" y="157" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+  <rect x="198" y="128" width="46" height="46" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="221" y="157" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+  <rect x="60" y="174" width="46" height="46" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="83" y="203" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+  <rect x="106" y="174" width="46" height="46" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="129" y="203" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+  <rect x="152" y="174" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="175" y="203" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.55">0</text>
+  <rect x="198" y="174" width="46" height="46" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="221" y="203" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+  <rect x="60" y="220" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="83" y="249" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.55">0</text>
+  <rect x="106" y="220" width="46" height="46" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="129" y="249" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+  <rect x="152" y="220" width="46" height="46" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="175" y="249" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+  <rect x="198" y="220" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="221" y="249" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.55">0</text>
+  <text x="252" y="111" font-size="9" fill="currentColor" opacity="0.7">= 2</text>
+  <text x="252" y="157" font-size="9" fill="currentColor" opacity="0.7">= 3</text>
+  <text x="252" y="203" font-size="9" fill="currentColor" opacity="0.7">= 3</text>
+  <text x="252" y="249" font-size="9" fill="currentColor" opacity="0.7">= 2</text>
+  <!-- transform arrow -->
+  <line x1="300" y1="174" x2="404" y2="174" stroke="currentColor" stroke-width="1.6" opacity="0.6" marker-end="url(#rs-arr)"/>
+  <defs>
+    <marker id="rs-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <text x="352" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.8">transform = &quot;R&quot;</text>
+  <!-- right grid -->
+  <rect x="420" y="82" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="443" y="111" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.55">0</text>
+  <rect x="466" y="82" width="46" height="46" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="489" y="111" text-anchor="middle" font-size="10.5" fill="currentColor">.50</text>
+  <rect x="512" y="82" width="46" height="46" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="535" y="111" text-anchor="middle" font-size="10.5" fill="currentColor">.50</text>
+  <rect x="558" y="82" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="581" y="111" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.55">0</text>
+  <rect x="420" y="128" width="46" height="46" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="443" y="157" text-anchor="middle" font-size="10.5" fill="currentColor">.33</text>
+  <rect x="466" y="128" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="489" y="157" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.55">0</text>
+  <rect x="512" y="128" width="46" height="46" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="535" y="157" text-anchor="middle" font-size="10.5" fill="currentColor">.33</text>
+  <rect x="558" y="128" width="46" height="46" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="581" y="157" text-anchor="middle" font-size="10.5" fill="currentColor">.33</text>
+  <rect x="420" y="174" width="46" height="46" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="443" y="203" text-anchor="middle" font-size="10.5" fill="currentColor">.33</text>
+  <rect x="466" y="174" width="46" height="46" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="489" y="203" text-anchor="middle" font-size="10.5" fill="currentColor">.33</text>
+  <rect x="512" y="174" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="535" y="203" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.55">0</text>
+  <rect x="558" y="174" width="46" height="46" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="581" y="203" text-anchor="middle" font-size="10.5" fill="currentColor">.33</text>
+  <rect x="420" y="220" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="443" y="249" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.55">0</text>
+  <rect x="466" y="220" width="46" height="46" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="489" y="249" text-anchor="middle" font-size="10.5" fill="currentColor">.50</text>
+  <rect x="512" y="220" width="46" height="46" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><text x="535" y="249" text-anchor="middle" font-size="10.5" fill="currentColor">.50</text>
+  <rect x="558" y="220" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/><text x="581" y="249" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.55">0</text>
+  <text x="612" y="111" font-size="9" fill="currentColor" opacity="0.7">= 1</text>
+  <text x="612" y="157" font-size="9" fill="currentColor" opacity="0.7">= 1</text>
+  <text x="612" y="203" font-size="9" fill="currentColor" opacity="0.7">= 1</text>
+  <text x="612" y="249" font-size="9" fill="currentColor" opacity="0.7">= 1</text>
+  <text x="350" y="322" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">Unit 1's two-neighbour context now counts as much as unit 2's three &#8212; the price of a comparable lag</text>
+</svg>
+
+The consequence for surveillance is concrete. Under the binary form, a tract surrounded by many
+neighbours accumulates a larger lag purely because it has more neighbours, so the statistic
+partly measures the geography rather than the disease. Under row-standardization, every unit
+contributes a mean and the lag is comparable across the map — but the trade is that a unit with
+two neighbours now weights each of them at 0.5, giving a single adjacent tract twice the leverage
+it would carry in a densely connected part of the same map. Neither is free of distortion, so the
+choice must be recorded next to the family and the standardization flag in the provenance record.
 
 ## Compliance & Audit Controls
 

@@ -26,6 +26,7 @@ The core process is a constrained sampling loop: draw a displacement, form a can
 <svg viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Geomasking data flow: sample a displacement, test constraints against a population surface, resample on failure, release with a logged seed" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>Geomasking Displacement and Validation Loop</title>
   <desc>A data-flow diagram. A true case point feeds a sample-displacement step that draws a uniform bearing and a distance from the method's radial distribution. The candidate masked point enters a constraints check that reads a population surface: the offset must exceed the minimum radius, the point must fall on habitable land, and the achieved spatial k-anonymity must meet the target. If any constraint fails the point is resampled; if all pass, the masked point is released together with a logged random seed and parameters.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="gm-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -181,6 +182,44 @@ def donut_geomask(cases: gpd.GeoDataFrame, *, seed: int, r_min: float,
 
 The seed is the whole reproducibility story: given the same input order, the same seed, and the same parameters, the function returns identical masked coordinates, so a reviewer can regenerate the exact release and confirm nothing was hand-edited. That is also why the input is sorted on a stable key before masking — a shuffled input would consume the generator in a different order and produce a different, unverifiable output.
 
+Displacement always trades one thing for another, and the shape of that trade differs between the
+methods in ways a summary table cannot show:
+
+<svg viewBox="0 0 700 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Displacement distance distributions for random perturbation, donut masking and density-adaptive masking around a single case point" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Where Each Masking Method Can Put the Point</title>
+  <desc>Three panels showing where a masked point can land relative to its true location. Random perturbation within a radius allows the point to stay almost exactly where it was, which protects nothing for the cases that happen to move very little. Donut masking excludes an inner radius so every point moves at least the minimum distance. Density-adaptive masking scales both radii to local population density, so the displacement is small in a dense city block and large in a sparse rural area, keeping the number of candidate households roughly constant.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Three displacement rules, three different guarantees</text>
+  <text x="120" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">random within R</text>
+  <text x="350" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">donut: R&#8339;&#8341;&#8339; to R&#8339;&#8336;&#8339;</text>
+  <text x="580" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">density-adaptive</text>
+  <circle cx="120" cy="150" r="66" fill="currentColor" fill-opacity="0.13" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <circle cx="350" cy="150" r="66" fill="currentColor" fill-opacity="0.13" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <circle cx="350" cy="150" r="30" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.7" stroke-dasharray="5 3"/>
+  <circle cx="580" cy="150" r="42" fill="currentColor" fill-opacity="0.13" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+  <circle cx="580" cy="150" r="18" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.7" stroke-dasharray="5 3"/>
+  <circle cx="120" cy="150" r="4" fill="currentColor" opacity="1"/>
+  <circle cx="350" cy="150" r="4" fill="currentColor" opacity="1"/>
+  <circle cx="580" cy="150" r="4" fill="currentColor" opacity="1"/>
+  <circle cx="126" cy="156" r="3" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.9"/>
+  <circle cx="98" cy="118" r="3" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.9"/>
+  <circle cx="160" cy="176" r="3" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.9"/>
+  <circle cx="392" cy="126" r="3" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.9"/>
+  <circle cx="318" cy="196" r="3" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.9"/>
+  <circle cx="306" cy="128" r="3" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.9"/>
+  <circle cx="608" cy="128" r="3" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.9"/>
+  <circle cx="558" cy="180" r="3" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.9"/>
+  <circle cx="606" cy="170" r="3" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.9"/>
+  <text x="120" y="240" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">some points barely move</text>
+  <text x="120" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">and are effectively unmasked</text>
+  <text x="350" y="240" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">every point clears the inner radius</text>
+  <text x="350" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">but rural cases stay too identifiable</text>
+  <text x="580" y="240" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">radii scale with local density</text>
+  <text x="580" y="256" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">candidate households held constant</text>
+  <text x="350" y="288" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Only the third rule makes the same promise to a city block and a farmhouse</text>
+  <text x="350" y="304" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.62">which is why a fixed radius chosen for the city is the most common masking failure</text>
+</svg>
+
 ## Parameter Selection & Tuning
 
 Three quantities determine both privacy and utility, and each must be justified in writing rather than defaulted.
@@ -198,6 +237,36 @@ Tune against the downstream analysis, not in isolation. If the release feeds dis
 - **Edge effects at the study boundary.** Points near the frame can be displaced outside the reporting area, and the population surface beyond the edge is unknown, so achieved $k$ is under-estimated there. Pad the population surface one $r_{\max}$ beyond the boundary and clip only at output.
 - **Correlated re-masking.** Re-running a mask with a *new* seed on the same points and publishing both releases lets an adversary average the two masked locations back toward the truth. Mask once, log the seed, and never republish the same records under a fresh seed.
 - **Zero or missing density.** Adaptive $r_{\max}$ divides by local density; guard against zeros (handled by the `1e-12` floor) and impute missing density conservatively (low density → larger displacement), never as high density.
+
+Displacement also has an analytic cost, and it is not uniform across the methods a downstream
+analyst might use:
+
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How much each downstream analysis is degraded by a 500 metre median geomask" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>What a 500 m Median Mask Costs Each Analysis</title>
+  <desc>Bars showing the degradation each downstream analysis suffers under a geomask with a five hundred metre median displacement. County-level rate mapping is essentially unaffected at two percent. Tract-level rate mapping loses nine percent. Kernel density estimation at a two-kilometre bandwidth loses fourteen percent. Ripley's K at distances above one kilometre loses twenty-two percent. Ripley's K below five hundred metres loses eighty-four percent, because the mask operates at exactly the scale the estimator is measuring.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The mask is harmless until the analysis works at the mask's own scale</text>
+  <line x1="270" y1="52" x2="270" y2="248" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="16" y="76" font-size="9.5" font-weight="700" fill="currentColor">County rate map</text>
+  <rect x="270" y="60" width="8" height="24" rx="2" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <text x="286" y="78" font-size="9" font-weight="700" fill="currentColor">2%</text>
+  <text x="16" y="118" font-size="9.5" font-weight="700" fill="currentColor">Tract rate map</text>
+  <rect x="270" y="102" width="32" height="24" rx="2" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <text x="310" y="120" font-size="9" font-weight="700" fill="currentColor">9%</text>
+  <text x="16" y="160" font-size="9.5" font-weight="700" fill="currentColor">KDE, 2 km bandwidth</text>
+  <rect x="270" y="144" width="50" height="24" rx="2" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <text x="328" y="162" font-size="9" font-weight="700" fill="currentColor">14%</text>
+  <text x="16" y="202" font-size="9.5" font-weight="700" fill="currentColor">Ripley's K above 1 km</text>
+  <rect x="270" y="186" width="79" height="24" rx="2" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <text x="357" y="204" font-size="9" font-weight="700" fill="currentColor">22%</text>
+  <text x="16" y="244" font-size="9.5" font-weight="700" fill="currentColor">Ripley's K below 500 m</text>
+  <rect x="270" y="228" width="302" height="24" rx="2" fill="currentColor" fill-opacity="0.45" stroke="currentColor" stroke-width="1.4" opacity="0.9"/>
+  <text x="580" y="246" font-size="9" font-weight="700" fill="currentColor">84%</text>
+  <text x="270" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0%</text>
+  <text x="450" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">50%</text>
+  <text x="612" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">95%</text>
+  <text x="330" y="290" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Publish the median displacement so an analyst knows which of their questions the data can answer</text>
+</svg>
 
 ## Compliance & Audit Controls
 

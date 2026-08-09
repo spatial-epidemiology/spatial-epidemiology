@@ -17,6 +17,7 @@ Every stage of a differentially private release follows the same short, determin
 <svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Differential privacy release pipeline from query to sensitivity to noise draw to post-processing to release with budget accounting" style="width:100%;max-width:860px;display:block;margin:1.5rem auto">
   <title>Differentially Private Spatial Release Pipeline</title>
   <desc>A left-to-right pipeline with five stages. Stage one defines the aggregate query, a count or rate per tract. Stage two bounds the query's global sensitivity, which equals one for a count. Stage three draws Laplace noise calibrated to sensitivity divided by epsilon. Stage four post-processes the noisy output, clamping negatives, rounding to integers, and enforcing hierarchical consistency. Stage five releases the private map. A privacy-loss budget band runs underneath all stages, debiting epsilon at the noise-draw step and recording the mechanism, sensitivity, epsilon, and seed.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="dp-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -204,6 +205,36 @@ $$\varepsilon_{\text{total}} = \sum_{i=1}^{k} \varepsilon_i.$$
 
 Answering the same population's data at multiple geographic levels is exactly this situation, and dividing a fixed total across levels without over-spending is the subject of [allocating a privacy budget across nested geographies](https://www.spatial-epidemiology.org/privacy-preserving-spatial-analytics/differential-privacy-for-spatial-aggregates/allocating-a-privacy-budget-across-nested-geographies/). By contrast, **parallel composition** — mechanisms applied to *disjoint* partitions of the data, such as one Laplace draw per non-overlapping tract in a single map — costs only the *maximum* $\varepsilon$, not the sum, which is why a single-level tract release is far cheaper than a full nested hierarchy.
 
+Epsilon is the whole of the privacy claim, and its effect on a small-area count is best read as a
+noise-to-signal ratio rather than as an abstract parameter:
+
+<svg viewBox="0 0 660 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The width of the Laplace noise distribution relative to true case counts at three values of epsilon" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>What Epsilon Costs a Small Tract</title>
+  <desc>Three Laplace noise distributions drawn at the same scale, for epsilon values of 0.1, 0.5 and 2.0 with sensitivity one. At epsilon 0.1 the noise routinely reaches plus or minus twenty cases, which swamps a true count of four. At epsilon 0.5 it reaches about plus or minus five. At epsilon 2.0 it is within plus or minus two, small enough that a count of four survives, but the privacy guarantee is correspondingly weak. A marker shows a true count of four in each panel.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The noise a tract with 4 cases has to survive</text>
+  <text x="330" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">Laplace(&#916;f / &#949;), &#916;f = 1 &#183; same horizontal scale in all three</text>
+  <line x1="70" y1="112" x2="620" y2="112" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+  <line x1="70" y1="182" x2="620" y2="182" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+  <line x1="70" y1="252" x2="620" y2="252" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+  <line x1="345" y1="62" x2="345" y2="262" stroke="currentColor" stroke-width="1.2" opacity="0.35" stroke-dasharray="4 3"/>
+  <path d="M78,110 C160,104 260,88 345,62 C430,88 530,104 612,110" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8" opacity="0.8"/>
+  <text x="16" y="100" font-size="10" font-weight="700" fill="currentColor">&#949; = 0.1</text>
+  <text x="16" y="114" font-size="8.5" fill="currentColor" opacity="0.75">&#177;20 cases</text>
+  <path d="M240,180 C288,172 320,148 345,132 C372,148 404,172 452,180" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8" opacity="0.8"/>
+  <text x="16" y="170" font-size="10" font-weight="700" fill="currentColor">&#949; = 0.5</text>
+  <text x="16" y="184" font-size="8.5" fill="currentColor" opacity="0.75">&#177;5 cases</text>
+  <path d="M310,250 C328,242 338,222 345,202 C354,222 364,242 382,250" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8" opacity="0.8"/>
+  <text x="16" y="240" font-size="10" font-weight="700" fill="currentColor">&#949; = 2.0</text>
+  <text x="16" y="254" font-size="8.5" fill="currentColor" opacity="0.75">&#177;2 cases</text>
+  <circle cx="369" cy="252" r="5" fill="currentColor" opacity="0.95"/>
+  <text x="382" y="270" font-size="9" font-weight="700" fill="currentColor">true count = 4</text>
+  <text x="140" y="286" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">&#8722;20</text>
+  <text x="345" y="286" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="550" y="286" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">+20</text>
+  <text x="330" y="304" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">&#949; is not a tuning knob &#8212; it is the number the release is defended with, so it is chosen first</text>
+</svg>
+
 ## Edge Cases & Failure Modes
 
 - **Tiny counts dominated by noise.** When a cell's true count is comparable to $\sqrt{2}/\varepsilon$, the released value carries no reliable signal. Detect these cells before publishing and either coarsen their geography (adaptive aggregation) or explicitly flag them as noise-dominated so an allocator does not act on a spurious hotspot.
@@ -211,6 +242,34 @@ Answering the same population's data at multiple geographic levels is exactly th
 - **Budget exhaustion across many queries.** Each new tabulation debits the ledger. A team that publishes counts today and rates next month from the same people has *composed* two mechanisms; if the ledger is not enforced programmatically, the cumulative $\varepsilon$ silently exceeds the policy limit and the formal guarantee is void.
 - **Sensitivity misdeclaration.** If a query is not actually a simple count — for example a maximum, a count with a per-person weight, or an unbounded contribution where one person can appear in many cells — then $\Delta f \ne 1$ and calibrating to 1 under-noises the release. Every mechanism must state and justify its sensitivity, and cap per-person contributions where they are unbounded.
 - **Post-processing that re-touches raw data.** Consistency repair is only free if it operates on the *noisy* outputs. If a "cleanup" step reads the original counts again — say, to snap a noisy value back toward its true value — it breaks the post-processing theorem and destroys the guarantee.
+
+Noisy counts do not stay noisy in isolation; they propagate into every rate, ratio and map built on
+top of them, and the propagation is not symmetric:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How Laplace noise on a numerator propagates into a rate, showing the relative error exploding as the denominator shrinks" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Noise on the Count, Chaos in the Rate</title>
+  <desc>A curve of the relative error in a computed rate against the size of the tract population, holding epsilon fixed. For a tract of forty thousand residents the added noise changes the rate by under two percent. At four thousand residents the error is about fifteen percent. At four hundred residents the rate can more than double or fall to zero. The same absolute noise becomes a catastrophic relative error as the denominator shrinks, so the small tracts differential privacy was meant to protect are the ones whose rates it destroys.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The same absolute noise, very different relative damage</text>
+  <line x1="80" y1="238" x2="80" y2="54" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <line x1="80" y1="238" x2="640" y2="238" stroke="currentColor" stroke-width="1.3" opacity="0.55"/>
+  <text x="70" y="242" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0%</text>
+  <text x="70" y="177" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">40%</text>
+  <text x="70" y="112" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">80%</text>
+  <text x="44" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" transform="rotate(-90 44 146)">rate error</text>
+  <path d="M110,60 C150,120 190,176 250,204 C320,224 420,232 620,236" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <circle cx="118" cy="72" r="5" fill="currentColor" opacity="0.95"/>
+  <text x="132" y="70" font-size="9" font-weight="700" fill="currentColor">400 residents &#183; rate can double</text>
+  <circle cx="252" cy="205" r="5" fill="currentColor" opacity="0.95"/>
+  <text x="266" y="200" font-size="9" font-weight="700" fill="currentColor">4,000 &#183; ~15% error</text>
+  <circle cx="560" cy="235" r="5" fill="currentColor" opacity="0.95"/>
+  <text x="548" y="228" text-anchor="end" font-size="9" font-weight="700" fill="currentColor">40,000 &#183; under 2%</text>
+  <text x="118" y="258" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">400</text>
+  <text x="252" y="258" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">4,000</text>
+  <text x="560" y="258" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">40,000</text>
+  <text x="350" y="276" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">tract population (log scale)</text>
+  <text x="350" y="294" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.7">The tracts most in need of protection are the tracts whose rates the mechanism ruins</text>
+</svg>
 
 ## Compliance & Audit Controls
 

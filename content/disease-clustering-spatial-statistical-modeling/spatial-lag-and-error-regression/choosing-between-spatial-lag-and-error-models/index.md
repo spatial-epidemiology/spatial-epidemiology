@@ -27,6 +27,7 @@ The Anselin-Florax rule turns the robust LM comparison into a fixed routing from
 <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anselin-Florax robust LM decision rule routing to a spatial lag, spatial error, or combined model" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>Robust LM Decision Rule for Lag vs Error</title>
   <desc>A decision flow starting from the robust LM tests. A central decision asks which robust LM test rejects. If only the robust LM-lag rejects, fit a spatial lag SAR model, interpreted as contagion or spillover. If only the robust LM-error rejects, fit a spatial error SEM model, interpreted as an omitted covariate. If both robust tests reject, the process is higher-order and a combined SARAR model or a revisited covariate set is warranted.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="cr-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -57,6 +58,38 @@ The Anselin-Florax rule turns the robust LM comparison into a fixed routing from
   <text x="360" y="320" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">SARAR / revisit covariates</text>
   <text x="360" y="336" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">higher-order process</text>
   <text x="360" y="378" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65" font-weight="600">The robust LM tests route the ambiguous case to one specification</text>
+</svg>
+
+The two robust Lagrange multiplier statistics produce four outcomes between them, and only two of
+the four are the clean case the procedure is usually described as handling:
+
+<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two by two grid of the four possible outcomes of the robust LM-lag and robust LM-error tests and what each implies" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>The Four Outcomes of the Robust LM Pair</title>
+  <desc>A two by two decision grid. When neither robust test is significant, ordinary least squares is adequate but the weights matrix should be re-checked before believing it. When only robust LM-error is significant, fit a spatial error model: the evidence points at an omitted smooth covariate. When only robust LM-lag is significant, fit a spatial lag model: the outcome genuinely spills across boundaries. When both are significant, neither test has decided; compare the two models on fit and residual autocorrelation, or consider a combined SARAR specification.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Four outcomes, only two of them clean</text>
+  <text x="410" y="54" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" opacity="0.8">robust LM-error</text>
+  <text x="300" y="74" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">not significant</text>
+  <text x="520" y="74" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">significant</text>
+  <text x="44" y="195" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" transform="rotate(-90 44 195)">robust LM-lag</text>
+  <text x="190" y="144" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.75">not significant</text>
+  <text x="190" y="254" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.75">significant</text>
+  <rect x="200" y="90" width="200" height="100" rx="7" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="300" y="130" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">OLS is adequate</text>
+  <text x="300" y="150" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">but re-check W before</text>
+  <text x="300" y="164" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">believing a null result</text>
+  <rect x="420" y="90" width="200" height="100" rx="7" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.7" opacity="0.75"/>
+  <text x="520" y="130" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Spatial error model</text>
+  <text x="520" y="150" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">an omitted covariate is</text>
+  <text x="520" y="164" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">smooth across the map</text>
+  <rect x="200" y="200" width="200" height="100" rx="7" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.7" opacity="0.75"/>
+  <text x="300" y="240" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Spatial lag model</text>
+  <text x="300" y="260" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">the outcome genuinely</text>
+  <text x="300" y="274" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">crosses the boundary</text>
+  <rect x="420" y="200" width="200" height="100" rx="7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="5 3" opacity="0.7"/>
+  <text x="520" y="240" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Both fire</text>
+  <text x="520" y="260" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">the tests have not decided;</text>
+  <text x="520" y="274" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">see the ladder below</text>
 </svg>
 
 ## Prerequisites
@@ -173,6 +206,37 @@ A remaining significant Moran's I after a lag fit, as above, means a single lag 
 **2. When to prefer SEM for interpretability.** The AIC gap between the two models is often small. When the robust LM rule is genuinely ambiguous and the fit statistics are close, prefer the spatial error model unless you have a concrete spillover mechanism to defend. The reason is interpretive honesty: in the SEM the $\beta$ coefficients retain their ordinary marginal-effect meaning, so "a one-point rise in poverty is associated with $\beta$ more low-birth-weight cases" reads exactly as it would in OLS. In the lag model that same statement is wrong — the true effect is diffused through $(I - \rho W)^{-1}$ — so an audience that misreads $\beta$ as a marginal effect will overstate or understate the relationship. Choosing SEM when the mechanism is unclear avoids asserting a contagion story you cannot support and keeps the coefficients directly interpretable.
 
 **3. Robust tests disagree with the classic pair.** Occasionally neither robust test rejects even though both classic tests did. This `neither` branch usually means the autocorrelation is weak or the weights are misspecified; do not force a lag or error model onto it. Re-examine the weights specification and covariate set before committing.
+
+The bottom-right cell is the one the textbook description skips, and it is common enough in real
+health data to need a written rule rather than an improvised one:
+
+<svg viewBox="0 0 700 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five ordered steps for resolving the case where both robust Lagrange multiplier tests are significant" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Tie-Break Ladder When Both Robust Tests Fire</title>
+  <desc>Five ordered steps. First, re-check the weights matrix, because a mis-specified W makes both tests fire. Second, compare the two robust statistics; a gap under about ten percent is not a decision. Third, fit both models and compare them on AIC and residual Moran's I rather than on rho versus lambda. Fourth, if residual autocorrelation survives in both, consider a combined SARAR model or accept that a covariate is missing. Fifth, record which test won, by how much, and what was done — before looking at the coefficients.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">When both robust tests fire, work down this ladder in order</text>
+  <circle cx="42" cy="79" r="15" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+  <text x="42" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">1</text>
+  <rect x="70" y="60" width="614" height="38" rx="6" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.5"/>
+  <text x="86" y="84" font-size="10.5" fill="currentColor">Re-check W first &#8212; a mis-specified weights matrix makes both tests fire</text>
+  <circle cx="42" cy="123" r="15" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+  <text x="42" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">2</text>
+  <rect x="70" y="104" width="614" height="38" rx="6" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.5"/>
+  <text x="86" y="128" font-size="10.5" fill="currentColor">Compare the two statistics: a gap under ~10% is not a decision</text>
+  <circle cx="42" cy="167" r="15" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+  <text x="42" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">3</text>
+  <rect x="70" y="148" width="614" height="38" rx="6" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.5"/>
+  <text x="86" y="172" font-size="10.5" fill="currentColor">Fit both; judge on AIC and residual Moran's I, not on &#961; against &#955;</text>
+  <circle cx="42" cy="211" r="15" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+  <text x="42" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">4</text>
+  <rect x="70" y="192" width="614" height="38" rx="6" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.5"/>
+  <text x="86" y="216" font-size="10.5" fill="currentColor">If autocorrelation survives both, consider SARAR or a missing covariate</text>
+  <circle cx="42" cy="255" r="15" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8"/>
+  <text x="42" y="260" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">5</text>
+  <rect x="70" y="236" width="614" height="38" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.7" opacity="0.75"/>
+  <text x="86" y="260" font-size="10.5" font-weight="700" fill="currentColor">Record which won, by how much, and why &#8212; before reading the coefficients</text>
+  <text x="350" y="296" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Step 5 is what makes the other four auditable rather than merely sensible</text>
+</svg>
 
 ## Compliance Notes
 

@@ -15,8 +15,25 @@
     <meta name="description" content="{{ metaDesc }}" />
     <link rel="canonical" href="{{ canonical }}" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="{{ site.themeColor }}" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="{{ site.themeColor }}" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="{{ site.themeColorDark }}" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Theme resolution before first paint: stored choice wins, else the OS
+         preference. Setting data-theme here (not in the deferred bundle) is what
+         keeps a dark-mode visitor from seeing a flash of the light theme. -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var dark = stored ? stored === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="{{ 'website' if isHome else 'article' }}" />

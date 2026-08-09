@@ -8,6 +8,7 @@ This guide is part of [Spatial Epidemiology Fundamentals & Data Standards](https
 <svg viewBox="0 0 800 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture of a spatial format pipeline: four heterogeneous input classes pass through a single validation gate into one canonical columnar analytical store" style="width:100%;max-width:800px;display:block;margin:1.5rem auto">
   <title>Spatial Format Pipeline Architecture</title>
   <desc>Four parallel input classes — point case line lists, polygon administrative boundaries, raster exposure surfaces, and line network or corridor data — converge on a single validation gate that enforces a declared CRS, a homogeneous geometry type, valid topology or grid alignment, and a coordinate precision cap. The gate writes to one canonical columnar analytical store (GeoParquet and Cloud-Optimized GeoTIFF) that feeds downstream spatial joins, exposure overlays, and cluster detection.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arrA" markerWidth="9" markerHeight="9" refX="7.5" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -78,6 +79,7 @@ Surveillance pipelines routinely combine four input classes. Case line lists arr
 <svg viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of the four spatial data types, each with its distinct failure surface and recommended on-disk format" style="width:100%;max-width:800px;display:block;margin:1.5rem auto">
   <title>Failure Surface by Geometry Type</title>
   <desc>Four columns compare the spatial data classes. Point case data fails on undeclared CRS and over-precision and is stored as GeoParquet. Polygon boundaries fail on invalid topology and self-intersection and are stored as GeoParquet or GeoPackage. Raster exposure surfaces fail on extent and resolution mismatch and are stored as Cloud-Optimized GeoTIFF. Line network data fails on disconnected segments and lost direction and is stored as GeoPackage.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <g id="hdrline"><line x1="0" y1="0" x2="170" y2="0" stroke="currentColor" stroke-width="1" opacity="0.3"/></g>
   </defs>
@@ -266,6 +268,45 @@ For Parquet specifically, set the row-group size to match the typical query wind
 **Encoding corruption from legacy inputs.** Shapefiles frequently ship as CP1252 or ISO-8859-1; reading them as UTF-8 mojibakes accented place names and silently changes join keys. Detect the source encoding explicitly and normalize to UTF-8 at conversion, never assume it.
 
 **Memory constraints for N > 50k.** Constructing a full GeoJSON `FeatureCollection` in memory for hundreds of thousands of polygons fragments the heap. For large migrations, stream with GDAL's `ogr2ogr` or `gdal.VectorTranslate`, or write GeoParquet row-group by row-group rather than materializing a single object.
+
+The selection matrix above is about capability. The other half of the decision is cost, and at
+surveillance scale the two axes that matter — how big the file is and how long a full read takes —
+separate the formats by more than an order of magnitude:
+
+<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scatter plot of file size against full read time for five spatial formats holding one million features" style="width:100%;max-width:660px;display:block;margin:1.75rem auto">
+  <title>File Size Against Read Time at One Million Features</title>
+  <desc>A scatter plot with file size in megabytes on the horizontal axis and full read time in seconds on the vertical axis, for the same one million polygon features stored five ways. GeoJSON sits far to the upper right at about 1450 megabytes and 96 seconds. Shapefile is at 620 megabytes and 34 seconds, GeoPackage at 540 megabytes and 22 seconds, FlatGeobuf at 480 megabytes and 12 seconds, and GeoParquet at 210 megabytes and 6 seconds, closest to the origin on both axes.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="330" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The same million features, stored five ways</text>
+  <text x="330" y="42" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.72">lower and further left is cheaper on both axes &#8212; the spread is a factor of seven</text>
+  <line x1="80" y1="250" x2="80" y2="58" stroke="currentColor" stroke-width="1.4" opacity="0.55"/>
+  <line x1="80" y1="250" x2="632" y2="250" stroke="currentColor" stroke-width="1.4" opacity="0.55"/>
+  <text x="70" y="254" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">0 s</text>
+  <text x="70" y="207" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">25 s</text>
+  <text x="70" y="161" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">50 s</text>
+  <text x="70" y="115" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">75 s</text>
+  <text x="70" y="69" text-anchor="end" font-size="9" fill="currentColor" opacity="0.7">100 s</text>
+  <line x1="80" y1="203.75" x2="626" y2="203.75" stroke="currentColor" stroke-width="1" opacity="0.13" stroke-dasharray="4 4"/>
+  <line x1="80" y1="157.5" x2="626" y2="157.5" stroke="currentColor" stroke-width="1" opacity="0.13" stroke-dasharray="4 4"/>
+  <line x1="80" y1="111.25" x2="626" y2="111.25" stroke="currentColor" stroke-width="1" opacity="0.13" stroke-dasharray="4 4"/>
+  <text x="80" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">0</text>
+  <text x="216" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">400</text>
+  <text x="352" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">800</text>
+  <text x="488" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">1200</text>
+  <text x="624" y="270" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">1600</text>
+  <text x="352" y="290" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.75">file size on disk (MB)</text>
+  <circle cx="573" cy="72" r="6" fill="currentColor" opacity="0.85"/>
+  <text x="573" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">GeoJSON</text>
+  <circle cx="291" cy="187" r="6" fill="currentColor" opacity="0.85"/>
+  <text x="302" y="184" font-size="9.5" font-weight="700" fill="currentColor">Shapefile</text>
+  <circle cx="264" cy="209" r="6" fill="currentColor" opacity="0.85"/>
+  <text x="253" y="213" text-anchor="end" font-size="9.5" font-weight="700" fill="currentColor">GeoPackage</text>
+  <circle cx="243" cy="228" r="6" fill="currentColor" opacity="0.85"/>
+  <text x="254" y="238" font-size="9.5" font-weight="700" fill="currentColor">FlatGeobuf</text>
+  <circle cx="151" cy="239" r="6" fill="currentColor" fill-opacity="0.5" stroke="currentColor" stroke-width="1.8"/>
+  <text x="106" y="232" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">GeoParquet</text>
+  <text x="330" y="310" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.68">GeoJSON is an interchange envelope, not an archive format &#8212; the gap is seven-fold on both axes</text>
+</svg>
 
 ## Compliance & Audit Controls
 

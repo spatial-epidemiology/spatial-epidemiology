@@ -27,6 +27,7 @@ The fix replaces a global jitter with a per-point, population-aware rule: grow a
 <svg viewBox="0 0 680 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of a case point in a dense area whose k-reaching disc is small versus a sparse area whose disc is too large and must be snapped to a coarser unit" style="width:100%;max-width:680px;display:block;margin:1.5rem auto">
   <title>Population-Aware Disc: Keep or Snap</title>
   <desc>Two panels. In the dense-area panel, a case point sits inside a small dashed disc that already encloses k residents, so it is released as a masked point with its precision retained. In the sparse-area panel, the disc needed to enclose k residents is far larger and exceeds the maximum allowed radius, so the case is snapped to a coarser unit such as a census tract. The lesson is that point precision is kept only where the surrounding population supports k.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="cp-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -60,6 +61,45 @@ The fix replaces a global jitter with a per-point, population-aware rule: grow a
   <text x="505" y="290" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Snap to coarse unit</text>
   <text x="505" y="305" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.72">e.g. census tract</text>
   <text x="340" y="360" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.65">Point precision is kept where population supports k; sparse points snap to a coarser geography</text>
+</svg>
+
+For point releases the attacker's method is worth stating explicitly, because the defence has to be
+sized against it rather than against an intuition:
+
+<svg viewBox="0 0 700 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The re-identification chain from a released case point through an address register and a public record to a named individual" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Chain an Attacker Actually Follows</title>
+  <desc>Four steps. A released case point carrying a diagnosis and a date is matched against a commercial address register to yield a shortlist of candidate households. Public records — a property database, an electoral roll, a social media post — narrow the shortlist further. When the shortlist reaches one, the case is named. Spatial k-anonymity attacks the second step by guaranteeing that the shortlist starts at a minimum size, which is the only step in the chain the data holder controls.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <defs>
+    <marker id="ek-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">You control exactly one link in this chain</text>
+  <rect x="16" y="70" width="146" height="70" rx="7" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="89" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Released point</text>
+  <text x="89" y="114" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">diagnosis + date</text>
+  <text x="89" y="128" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">+ a coordinate</text>
+  <rect x="192" y="70" width="146" height="70" rx="7" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.9" opacity="0.8"/>
+  <text x="265" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Candidate households</text>
+  <text x="265" y="114" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">address register join</text>
+  <text x="265" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">this is where k lives</text>
+  <rect x="368" y="70" width="146" height="70" rx="7" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="441" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Public records</text>
+  <text x="441" y="114" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">property, electoral roll,</text>
+  <text x="441" y="128" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">social media</text>
+  <rect x="544" y="70" width="146" height="70" rx="7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.7"/>
+  <text x="617" y="104" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">A named person</text>
+  <text x="617" y="122" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">shortlist of one</text>
+  <line x1="162" y1="105" x2="190" y2="105" stroke="currentColor" stroke-width="1.4" opacity="0.6" marker-end="url(#ek-arr)"/>
+  <line x1="338" y1="105" x2="366" y2="105" stroke="currentColor" stroke-width="1.4" opacity="0.6" marker-end="url(#ek-arr)"/>
+  <line x1="514" y1="105" x2="542" y2="105" stroke="currentColor" stroke-width="1.4" opacity="0.6" marker-end="url(#ek-arr)"/>
+  <text x="265" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">k = 25 here</text>
+  <text x="441" y="176" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.8">may cut it to 3</text>
+  <text x="617" y="176" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.8">or to 1</text>
+  <text x="350" y="216" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Set k against how far the later steps can narrow it, not against how safe 25 sounds</text>
+  <text x="350" y="240" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">for a rare diagnosis in a small town, the later steps are extremely effective</text>
+  <text x="350" y="268" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.68">which is why the threshold is a function of the disease as well as the geography</text>
 </svg>
 
 ## Prerequisites
@@ -192,6 +232,46 @@ assert len(released) + int(report["aggregated_cases"].sum()) == len(cases), \
 **3. Snap target actually contains the point.** A left join to coarse polygons produces null `tract_id` for any case that falls in a gap between polygons (a coastline sliver, a boundary crack). Those nulls must be caught and routed to review, never released as an unlabeled aggregate. A wall of nulls almost always signals a CRS mismatch or an incomplete coarse layer rather than genuinely off-map cases.
 
 Two further failure modes recur in practice. First, an unreachable $k_{\min}$ returns $r_i = \infty$ — the case sits in a region so sparse that even the hard query cap holds fewer than $k$ people; these must snap to coarse geography and, if the coarse unit itself is below threshold, escalate to the areal aggregation in the parent guide. Second, clustered cases inflate false confidence: two cases at the same address each individually reach $k$, but publishing both points at once narrows the joint anonymity set, so co-located cases should share one masked location or be aggregated together.
+
+Enforcement is a loop rather than a single pass, and the loop needs a termination guarantee or a
+handful of records will drive it forever:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The enforcement loop that re-masks records failing the k test, with an escape hatch after a bounded number of attempts" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Enforcement Loop and Its Escape Hatch</title>
+  <desc>Case points are masked, then every record's achieved spatial k is measured. Records at or above the threshold pass to the release. Records below it are re-masked with a larger radius and measured again. An attempt counter bounds the loop: after three attempts a record that still fails is withdrawn from the point release and routed to an areal aggregate instead, so a single isolated farmhouse cannot spin the loop indefinitely or force an ever-growing radius on the rest of the file.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <defs>
+    <marker id="lp-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Re-masking is a bounded loop, never an open one</text>
+  <rect x="20" y="80" width="130" height="56" rx="7" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+  <text x="85" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Mask points</text>
+  <text x="85" y="122" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">radius r</text>
+  <line x1="150" y1="108" x2="184" y2="108" stroke="currentColor" stroke-width="1.4" opacity="0.6" marker-end="url(#lp-arr)"/>
+  <rect x="186" y="80" width="140" height="56" rx="7" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.8" opacity="0.75"/>
+  <text x="256" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Measure achieved k</text>
+  <text x="256" y="122" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">per record</text>
+  <line x1="326" y1="108" x2="360" y2="108" stroke="currentColor" stroke-width="1.4" opacity="0.6" marker-end="url(#lp-arr)"/>
+  <path d="M430,80 L490,108 L430,136 L370,108 Z" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.6"/>
+  <text x="430" y="105" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">k &#8805; 25?</text>
+  <text x="430" y="120" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">attempts &lt; 3?</text>
+  <line x1="490" y1="108" x2="530" y2="108" stroke="currentColor" stroke-width="1.4" opacity="0.6" marker-end="url(#lp-arr)"/>
+  <text x="510" y="100" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.75">pass</text>
+  <rect x="532" y="80" width="148" height="56" rx="7" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+  <text x="606" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Point release</text>
+  <text x="606" y="122" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">with achieved k attached</text>
+  <path d="M430,136 L430,172 L256,172 L256,138" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.55" stroke-dasharray="5 3" marker-end="url(#lp-arr)"/>
+  <text x="343" y="188" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.8">re-mask at 1.5&#215; r, attempts + 1</text>
+  <path d="M430,136 L430,214 L606,214 L606,222" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.55" marker-end="url(#lp-arr)"/>
+  <text x="520" y="208" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.8">still failing after 3</text>
+  <rect x="516" y="224" width="180" height="48" rx="7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.7"/>
+  <text x="606" y="246" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Areal aggregate instead</text>
+  <text x="606" y="262" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">withdrawn from the point file</text>
+  <text x="256" y="252" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.72">Without the counter, one isolated farmhouse</text>
+  <text x="256" y="268" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.72">grows the radius for the entire file</text>
+</svg>
 
 ## Compliance Notes
 

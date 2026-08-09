@@ -30,9 +30,10 @@ where $|A|$ is the study window area, $n$ the event count, $d_{ij}$ the inter-ev
 | Where *and* when, single most-likely cluster | Spatial scan statistic | K-function gives scale, not location or onset |
 | Pairwise scale signature without cumulative blur | Pair correlation $g(d)$ | Non-cumulative; separates adjacent scales the cumulative $K$ merges |
 
-<svg viewBox="0 0 880 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision flow routing point data to the homogeneous K-function, the inhomogeneous K-function, or the pair-correlation function based on intensity stationarity and the analytic question" style="width:100%;max-width:880px;display:block;margin:1.5rem auto">
+<svg viewBox="304 -2 578 466" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision flow routing point data to the homogeneous K-function, the inhomogeneous K-function, or the pair-correlation function based on intensity stationarity and the analytic question" style="width:100%;max-width:578px;display:block;margin:1.5rem auto">
   <title>Choosing the Second-Order Estimator for Point Pattern Data</title>
   <desc>A decision tree starting from geocoded event points. First branch: is the at-risk population stationary across the study window? If no, route to the inhomogeneous K-function with a denominator-derived intensity surface. If yes, second branch: do you need to separate adjacent scales without cumulative blur? If yes, route to the pair-correlation function g(d); if no, route to the homogeneous K(d) and Besag L(d).</desc>
+  <rect class="svg-bg" x="304" y="-2" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="df-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -98,6 +99,7 @@ The empirical computation flows from projection through edge-corrected estimatio
 <svg viewBox="0 0 938 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six-stage Ripley's K-function point pattern analysis pipeline" style="width:100%;max-width:938px;display:block;margin:1.5rem auto">
   <title>Ripley's K-Function Point Pattern Analysis Pipeline</title>
   <desc>Six stages connected left to right: Project points and define study window, Compute K(d) across distance bands, Apply edge correction (translation or isotropic), Besag L(d) transform, Monte Carlo CSR envelopes (999 or more), and Flag scales beyond the envelope.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -262,6 +264,7 @@ Significance comes from Monte Carlo simulation under complete spatial randomness
 <svg viewBox="0 0 760 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Besag L(d) curve plotted against a Monte Carlo complete spatial randomness envelope, showing clustering, randomness, and inhibition zones across distance" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Reading the Besag L(d) Curve Against the CSR Envelope</title>
   <desc>An x-axis of distance d and a y-axis of L(d). A grey band centred on zero is the Monte Carlo complete-spatial-randomness envelope from 999 or more simulations. The observed L(d) curve rises above the band at short distances (significant clustering), returns inside the band at mid distances (consistent with randomness), and dips below the band at large distances (spatial inhibition or regularity). The distance of maximum deviation above the envelope is marked as the optimal intervention radius.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="ld-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -326,6 +329,7 @@ Every run must be reproducible by a reviewer who has only the inputs and the rec
 <svg viewBox="0 0 880 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Auditable K-function output record grouped into statistical, provenance, and privacy field blocks" style="width:100%;max-width:880px;display:block;margin:1.5rem auto">
   <title>Audit-Ready K-Function Output Record Schema</title>
   <desc>The serialized result record split into three field groups. Statistical block: K and L arrays, env_lo and env_hi envelope bounds, per-band verdict, and intervention_radius_m. Provenance block: crs authority code, edge_correction method, seed, config_sha256, n before and after de-duplication, executed_utc timestamp, and lib_versions. Privacy block: disclosure_threshold and the geomasking parameters applied. Together they let a reviewer reproduce the run from inputs and configuration alone.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <!-- statistical block -->
   <rect x="14" y="40" width="276" height="312" rx="9" fill="currentColor" opacity="0.05"/>
   <rect x="14" y="40" width="276" height="312" rx="9" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>

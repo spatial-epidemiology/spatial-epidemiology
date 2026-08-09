@@ -27,6 +27,7 @@ The central tension of this recipe is that the noise magnitude is *absolute*, so
 <svg viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of identical Laplace noise against a small tract count and a large tract count" style="width:100%;max-width:720px;display:block;margin:1.5rem auto">
   <title>Same Noise, Different Signal</title>
   <desc>Two panels compare the effect of identical Laplace noise. The left panel shows a small tract with a true count of four: the Laplace distribution centered on four is wide relative to the value, its left tail crosses zero, so the relative error is large and clamping introduces bias. The right panel shows a large tract with a true count of four hundred: the same-width noise distribution is negligible against the value, so the signal survives and relative error is tiny.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="ln-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -53,6 +54,47 @@ The central tension of this recipe is that the noise magnitude is *absolute*, so
   <text x="545" y="256" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">relative error &#8776; 0.35%</text>
   <text x="545" y="272" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">signal survives</text>
   <text x="360" y="298" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65" font-weight="600">The identical noise band swamps a count of 4 but is negligible against 400 — so anchor &#949; to the smallest cell</text>
+</svg>
+
+Sensitivity is the input people get wrong, and getting it wrong invalidates the guarantee rather
+than merely degrading it:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How the sensitivity of a count query changes when one individual can contribute to more than one cell" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Sensitivity Is Not Always One</title>
+  <desc>Three query shapes with their true sensitivity. A single count of distinct people per tract has sensitivity one, because removing one person changes one cell by one. A count of episodes rather than people has sensitivity equal to the maximum episodes per person, here six. A set of counts across overlapping geographies — tract, ZIP and county — has sensitivity equal to the number of levels an individual appears in, here three, because one person's removal changes a cell at every level.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Three query shapes, three different sensitivities</text>
+  <rect x="20" y="56" width="206" height="170" rx="8" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+  <rect x="246" y="56" width="206" height="170" rx="8" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+  <rect x="472" y="56" width="206" height="170" rx="8" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+  <text x="123" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">distinct people per tract</text>
+  <text x="349" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">episodes per tract</text>
+  <text x="575" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">nested geographies</text>
+  <circle cx="123" cy="122" r="12" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/>
+  <line x1="123" y1="134" x2="123" y2="158" stroke="currentColor" stroke-width="1.3" opacity="0.6"/>
+  <rect x="88" y="158" width="70" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.6"/>
+  <text x="123" y="176" text-anchor="middle" font-size="9" fill="currentColor">one cell</text>
+  <circle cx="349" cy="122" r="12" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/>
+  <line x1="349" y1="134" x2="311" y2="158" stroke="currentColor" stroke-width="1.3" opacity="0.6"/>
+  <line x1="349" y1="134" x2="349" y2="158" stroke="currentColor" stroke-width="1.3" opacity="0.6"/>
+  <line x1="349" y1="134" x2="387" y2="158" stroke="currentColor" stroke-width="1.3" opacity="0.6"/>
+  <rect x="290" y="158" width="118" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.6"/>
+  <text x="349" y="176" text-anchor="middle" font-size="9" fill="currentColor">one cell, 6 times</text>
+  <circle cx="575" cy="112" r="12" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/>
+  <rect x="514" y="140" width="52" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <text x="540" y="155" text-anchor="middle" font-size="8.5" fill="currentColor">tract</text>
+  <rect x="570" y="140" width="52" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <text x="596" y="155" text-anchor="middle" font-size="8.5" fill="currentColor">ZIP</text>
+  <rect x="542" y="170" width="66" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <text x="575" y="185" text-anchor="middle" font-size="8.5" fill="currentColor">county</text>
+  <line x1="569" y1="124" x2="546" y2="138" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <line x1="581" y1="124" x2="594" y2="138" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <line x1="575" y1="124" x2="575" y2="168" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <text x="123" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">&#916;f = 1</text>
+  <text x="349" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">&#916;f = 6</text>
+  <text x="575" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">&#916;f = 3</text>
+  <text x="350" y="254" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Using &#916;f = 1 on the middle or right query understates the noise sixfold and threefold</text>
+  <text x="350" y="280" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.7">The guarantee is then simply false &#8212; not weaker, false &#8212; and the release cannot be defended</text>
 </svg>
 
 ## Prerequisites
@@ -192,6 +234,32 @@ def flag_noise_dominated(gdf, epsilon, count_col="case_count", ratio=1.0):
 At $\varepsilon = 1$ the noise SD is about 1.41, so every tract with four or fewer cases carries a relative error near or above a third. The fix is not a bigger $\varepsilon$ — that stops protecting anyone — but coarser geography, which is why rare-disease releases route through [adaptive areal aggregation for rare disease counts](https://www.spatial-epidemiology.org/privacy-preserving-spatial-analytics/k-anonymity-for-spatial-microdata/adaptive-areal-aggregation-for-rare-disease-counts/) before this mechanism runs.
 
 **3. Clamping bias goes unreported.** Clamping negatives to zero is mandatory but not neutral: it folds the below-zero tail of the Laplace back up, adding a small positive bias to the smallest cells. The `pre_clamp_negative_fraction` in the provenance block is the diagnostic — a high value means many cells were pushed below zero and the released small-cell counts are biased upward. Surface that fraction in the release notes rather than letting a downstream analyst assume the private counts are unbiased.
+
+Post-processing is where a defensible mechanism is most often broken by well-intentioned tidying:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Which post-processing operations preserve the differential privacy guarantee and which ones destroy it" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>What You May and May Not Do to a Noisy Count</title>
+  <desc>Two columns of post-processing operations. Safe operations, which depend only on the noisy output, include clamping negatives to zero, rounding to integers, aggregating noisy cells upward, and reconciling to a noisy total. Unsafe operations, which consult the raw data again, include re-running the mechanism when a result looks implausible, replacing a noisy cell with the true value because it was suppressed anyway, and choosing epsilon after seeing the output. The dividing rule is whether the operation touches the raw data a second time.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The line is simple: does it look at the raw data again?</text>
+  <rect x="24" y="52" width="316" height="196" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.7" opacity="0.7"/>
+  <text x="182" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Safe &#8212; touches only the noisy output</text>
+  <text x="46" y="108" font-size="9.5" fill="currentColor">clamp negative counts to zero</text>
+  <text x="46" y="134" font-size="9.5" fill="currentColor">round to integers</text>
+  <text x="46" y="160" font-size="9.5" fill="currentColor">aggregate noisy tracts into a noisy county</text>
+  <text x="46" y="186" font-size="9.5" fill="currentColor">reconcile children to a noisy parent total</text>
+  <text x="46" y="212" font-size="9.5" fill="currentColor">suppress cells whose noisy value is small</text>
+  <text x="182" y="238" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">the guarantee survives all of these</text>
+  <rect x="360" y="52" width="316" height="196" rx="8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="6 4" opacity="0.7"/>
+  <text x="518" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Unsafe &#8212; consults the raw data</text>
+  <text x="382" y="108" font-size="9.5" fill="currentColor">re-run when a result looks implausible</text>
+  <text x="382" y="134" font-size="9.5" fill="currentColor">restore a true value &#8220;because it was tiny&#8221;</text>
+  <text x="382" y="160" font-size="9.5" fill="currentColor">pick &#949; after seeing the output</text>
+  <text x="382" y="186" font-size="9.5" fill="currentColor">reconcile children to the TRUE parent total</text>
+  <text x="382" y="212" font-size="9.5" fill="currentColor">hand-correct an obviously wrong cell</text>
+  <text x="518" y="238" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">each of these voids it entirely</text>
+  <text x="350" y="276" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Note the fourth row of each column &#8212; the same word, and only one of the two is permitted</text>
+</svg>
 
 ## Compliance Notes
 

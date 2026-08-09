@@ -15,6 +15,7 @@ This guide is part of [Spatial Epidemiology Fundamentals & Data Standards](https
 <svg viewBox="0 0 622 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four-stage coordinate precision standards pipeline" style="width:100%;max-width:622px;display:block;margin:1.5rem auto">
   <title>Coordinate Precision Standards Pipeline</title>
   <desc>Four stages connected left to right: Set coordinate precision and decimal representation, Align CRS and validate the projection, Run automated validation against statistical tolerance, and Deploy with audit-ready precision logging.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -74,6 +75,7 @@ The second decision is the rounding strategy, which depends on the CRS state at 
 <svg viewBox="0 0 640 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision flowchart for choosing the coordinate rounding strategy based on CRS state and positional accuracy" style="width:100%;max-width:640px;display:block;margin:1.5rem auto">
   <title>Rounding-Strategy Decision Flowchart</title>
   <desc>An input coordinate is tested for whether its CRS is geographic (EPSG:4326). If geographic, it is rounded in decimal degrees to the policy precision; if projected, it is snapped to a metre tolerance grid. The result is then tested against positional-accuracy metadata: if the input error exceeds the chosen tolerance, the tolerance is widened to match and the coercion is logged; otherwise the pipeline proceeds. Both paths converge on emitting a precision-tagged coordinate plus a manifest entry.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="pf-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -304,6 +306,72 @@ The two stages are deliberately separated: `enforce_geographic_precision` runs w
 - **`tolerance_m` (projected grid):** Choose the finest operationally meaningful scale for the intended analysis — e.g. 250–500 m for vector-control radii, 10–25 m for facility catchments. It must exceed the residual error of the datum transformation applied during reprojection.
 - **Latitude reference for `_degrees_for_accuracy`:** For wide study extents, evaluate the accuracy-bounded decimals at the *highest-latitude* record rather than a single nominal latitude, so the coarsest defensible precision governs the whole layer and no record is over-specified.
 - **IQR multiplier for outlier flags (validation stage):** A multiplier of 3.0 flags gross geocoding failures (transposed lat/lon, default-to-(0,0)) without flagging genuine peripheral cases; tighten to 1.5 only when the at-risk extent is known to be compact.
+
+Rounding does not merely blur a coordinate; it moves every point onto a lattice, and the
+consequences for a point-pattern method are structural rather than statistical:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Case points before and after decimal rounding, showing collapse onto a regular lattice with duplicate stacks at several nodes" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>Rounding Puts Every Case on a Lattice</title>
+  <desc>Two panels. On the left, sixteen case points scattered irregularly across a study area. On the right, the same sixteen points after rounding to a fixed number of decimal places: every point has snapped to the nearest node of a regular grid, and three nodes now carry two coincident cases each. The irregular spacing that a nearest-neighbour or K-function estimator reads as evidence has been replaced by the spacing of the rounding grid.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">The same 16 cases, before and after rounding</text>
+  <text x="180" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.85">as geocoded</text>
+  <text x="520" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.85">rounded to a fixed lattice</text>
+  <rect x="40" y="62" width="280" height="196" rx="6" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
+  <rect x="380" y="62" width="280" height="196" rx="6" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
+  <circle cx="72" cy="104" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="96" cy="132" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="118" cy="98" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="155" cy="145" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="168" cy="120" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="203" cy="168" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="219" cy="142" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="247" cy="110" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="263" cy="178" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="288" cy="152" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="85" cy="196" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="130" cy="212" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="176" cy="228" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="232" cy="206" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="275" cy="234" r="3.6" fill="currentColor" opacity="0.8"/>
+  <circle cx="109" cy="168" r="3.6" fill="currentColor" opacity="0.8"/>
+  <line x1="400" y1="62" x2="400" y2="258" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="440" y1="62" x2="440" y2="258" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="480" y1="62" x2="480" y2="258" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="520" y1="62" x2="520" y2="258" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="560" y1="62" x2="560" y2="258" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="600" y1="62" x2="600" y2="258" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="640" y1="62" x2="640" y2="258" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="380" y1="89" x2="660" y2="89" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="380" y1="127" x2="660" y2="127" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="380" y1="165" x2="660" y2="165" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="380" y1="203" x2="660" y2="203" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <line x1="380" y1="241" x2="660" y2="241" stroke="currentColor" stroke-width="0.9" opacity="0.16"/>
+  <circle cx="440" cy="89" r="3.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="480" cy="127" r="3.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="560" cy="127" r="3.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="600" cy="89" r="3.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="640" cy="165" r="3.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="400" cy="203" r="3.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="440" cy="241" r="3.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="520" cy="241" r="3.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="560" cy="203" r="3.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="600" cy="241" r="3.6" fill="currentColor" opacity="0.85"/>
+  <circle cx="400" cy="127" r="6" fill="currentColor" opacity="0.9"/>
+  <circle cx="520" cy="165" r="6" fill="currentColor" opacity="0.9"/>
+  <circle cx="480" cy="203" r="6" fill="currentColor" opacity="0.9"/>
+  <text x="412" y="122" font-size="8.5" font-weight="700" fill="currentColor">&#215;2</text>
+  <text x="532" y="160" font-size="8.5" font-weight="700" fill="currentColor">&#215;2</text>
+  <text x="492" y="198" font-size="8.5" font-weight="700" fill="currentColor">&#215;2</text>
+  <text x="350" y="282" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.7">Three coincident pairs appear where none existed &#8212; and a K-function reads coincidence as clustering at d &#8594; 0</text>
+</svg>
+
+The lattice is the problem, not the displacement. A K-function or nearest-neighbour estimator
+computed on the right-hand panel sees a large excess of pairs at exactly zero separation and a
+deficit at every distance shorter than the grid pitch, and it will report both as spatial
+structure. Choose the rounding tolerance so that the grid pitch is comfortably finer than the
+smallest distance band any downstream estimator will evaluate, and record the pitch next to the
+band so a reviewer can confirm the two never collided.
 
 ## Edge Cases & Failure Modes
 

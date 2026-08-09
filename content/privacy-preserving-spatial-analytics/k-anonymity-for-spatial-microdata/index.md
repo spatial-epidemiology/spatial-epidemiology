@@ -31,6 +31,7 @@ The population-at-risk denominator must match the case definition, not just tota
 <svg viewBox="0 0 640 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision flow for enforcing spatial k-anonymity by measuring achieved k and greedily merging units below the threshold" style="width:100%;max-width:640px;display:block;margin:1.5rem auto">
   <title>Spatial K-Anonymity Enforcement Loop</title>
   <desc>A vertical decision flow. Case records joined to a population basis feed a step that computes the achieved k per areal unit as the summed population at risk. A decision tests whether achieved k clears the minimum threshold. If not, the unit is merged with its lowest-k contiguous neighbor and the achieved k is recomputed. If it clears, the generalized unit is released with a suppression report. An immutable disclosure-control log spans the whole process, recording the threshold, population source, merge order, and suppressed unit identifiers.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="ka-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -202,6 +203,34 @@ def enforce_k_anonymity(units, k_min, geoid="geoid",
 
 The loop is intentionally naive about performance and strict about correctness: it recomputes contiguity each iteration so a freshly merged region's adjacency is always current, and it never imputes. A unit that cannot reach a neighbor — an island, or a hole left by upstream suppression — is flagged rather than silently attached to a distant region, because attaching non-contiguous units would fabricate a geography that does not exist on the ground.
 
+Spatial k-anonymity for areal data is achieved by coarsening geography until every published unit
+clears the threshold, and the coarsening is not uniform — it eats the map from the sparse end
+inward:
+
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A tract layer progressively merged until every published unit meets a minimum population, showing the rural units merging into large composites while urban units stay intact" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>What the Map Looks Like After Enforcing k</title>
+  <desc>Two versions of the same county. On the left, the original twenty-four tracts, several of which fall below the minimum population. On the right, after enforcing the threshold: the eleven urban tracts are unchanged because they already cleared it, while the thirteen rural tracts have merged into four large composite units. The published geography now has two very different effective resolutions, and any rate comparison across them is comparing units of incomparable size.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Enforcing k leaves one map with two resolutions</text>
+  <text x="170" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">24 source tracts</text>
+  <text x="520" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">after merging to k</text>
+  <rect x="60" y="70" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="115" y="70" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="170" y="70" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="225" y="70" width="55" height="42" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <rect x="60" y="112" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="115" y="112" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="170" y="112" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="225" y="112" width="55" height="42" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <rect x="60" y="154" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="115" y="154" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="170" y="154" width="55" height="42" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="225" y="154" width="55" height="42" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <rect x="60" y="196" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="115" y="196" width="55" height="42" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="170" y="196" width="55" height="42" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="225" y="196" width="55" height="42" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <rect x="410" y="70" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="465" y="70" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="520" y="70" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <rect x="410" y="112" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="465" y="112" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="520" y="112" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <rect x="410" y="154" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/><rect x="465" y="154" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <rect x="410" y="196" width="55" height="42" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+  <rect x="575" y="70" width="55" height="84" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2" opacity="0.85"/>
+  <rect x="520" y="154" width="110" height="42" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2" opacity="0.85"/>
+  <rect x="465" y="196" width="110" height="42" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2" opacity="0.85"/>
+  <rect x="575" y="196" width="55" height="42" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2" opacity="0.85"/>
+  <text x="170" y="262" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">13 tracts below the minimum</text>
+  <text x="520" y="262" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">11 unchanged + 4 composites</text>
+  <text x="350" y="288" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Publish the unit population alongside the rate, or readers will compare a block to a region</text>
+</svg>
+
 ## Parameter Selection & Tuning
 
 Two parameters dominate the outcome, and both must be justified in writing rather than defaulted.
@@ -238,6 +267,35 @@ def disclosure_risk_report(regions, k_min, k_field="achieved_k", case_field="cas
 - **Boundary effects.** Units at the edge of the study frame have fewer neighbors to merge with, so they aggregate into larger regions than interior units of the same density. Pad the population layer one ring beyond the reporting boundary so edge units have realistic neighbors, then clip released regions back to the reporting area only at output.
 - **Point releases in low density.** Publishing a case *point* — even a jittered one — can violate k-anonymity where population thins out, because the disc that actually contains $k$ people may be far larger than the jitter radius. That failure and its fix are the subject of [enforcing spatial k-anonymity on case-point releases](https://www.spatial-epidemiology.org/privacy-preserving-spatial-analytics/k-anonymity-for-spatial-microdata/enforcing-spatial-k-anonymity-on-case-point-releases/).
 - **Stale population layer.** A census-block denominator years past its count date can both over- and under-protect in different places; treat vintage as a first-class parameter, not a footnote.
+
+Merging must be deterministic, because the same threshold applied twice with different tie-breaking
+produces different published geographies for the same underlying data:
+
+<svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two merge orders producing different composite units from the same input tracts, and the deterministic rule that resolves it" style="width:100%;max-width:700px;display:block;margin:1.75rem auto">
+  <title>The Same Threshold, Two Different Published Maps</title>
+  <desc>The same four sub-threshold tracts merged in two different orders. Processing them in file order pairs the first with the second and the third with the fourth. Processing them in a different order pairs the second with the third and leaves the first and fourth as a disconnected pair. Both satisfy the threshold and they are different maps. The fix is a deterministic rule: sort candidates by a stable identifier, always absorb into the neighbour with the smallest population that clears the threshold, and record the rule with the output.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Both maps clear the threshold; only one of them is reproducible</text>
+  <text x="170" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">merge order A</text>
+  <text x="520" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">merge order B</text>
+  <rect x="60" y="70" width="70" height="50" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.1" opacity="0.6"/><text x="95" y="100" text-anchor="middle" font-size="10" fill="currentColor">T1</text>
+  <rect x="130" y="70" width="70" height="50" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.1" opacity="0.6"/><text x="165" y="100" text-anchor="middle" font-size="10" fill="currentColor">T2</text>
+  <rect x="200" y="70" width="70" height="50" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.1" opacity="0.6"/><text x="235" y="100" text-anchor="middle" font-size="10" fill="currentColor">T3</text>
+  <rect x="270" y="70" width="70" height="50" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.1" opacity="0.6"/><text x="305" y="100" text-anchor="middle" font-size="10" fill="currentColor">T4</text>
+  <rect x="60" y="70" width="140" height="50" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <rect x="200" y="70" width="140" height="50" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <text x="200" y="142" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">(T1+T2), (T3+T4)</text>
+  <rect x="410" y="70" width="70" height="50" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.1" opacity="0.6"/><text x="445" y="100" text-anchor="middle" font-size="10" fill="currentColor">T1</text>
+  <rect x="480" y="70" width="70" height="50" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.1" opacity="0.6"/><text x="515" y="100" text-anchor="middle" font-size="10" fill="currentColor">T2</text>
+  <rect x="550" y="70" width="70" height="50" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.1" opacity="0.6"/><text x="585" y="100" text-anchor="middle" font-size="10" fill="currentColor">T3</text>
+  <rect x="620" y="70" width="70" height="50" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.1" opacity="0.6"/><text x="655" y="100" text-anchor="middle" font-size="10" fill="currentColor">T4</text>
+  <rect x="480" y="70" width="140" height="50" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.9"/>
+  <text x="550" y="142" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">(T2+T3), T1 and T4 orphaned</text>
+  <rect x="60" y="166" width="580" height="62" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.7" opacity="0.75"/>
+  <text x="350" y="190" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">The deterministic rule</text>
+  <text x="350" y="210" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">sort candidates by stable GEOID &#183; absorb into the smallest neighbour that clears k &#183; record the rule</text>
+  <text x="350" y="256" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Without it, re-running last year's pipeline produces a map that does not match last year's report</text>
+</svg>
 
 ## Compliance & Audit Controls
 

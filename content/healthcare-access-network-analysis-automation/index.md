@@ -17,6 +17,7 @@ Each section below corresponds to one stage of a single end-to-end access pipeli
 <svg viewBox="0 0 1096 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seven-stage healthcare access network analysis pipeline" style="width:100%;max-width:1096px;display:block;margin:1.5rem auto">
   <title>Healthcare Access Network Analysis Pipeline</title>
   <desc>Seven stages connected left to right: Ingest facilities, demographics and road network; CRS harmonization and spatial validation; Privacy-preserving aggregation (k-anonymity); Network routing and drive-time isochrones; Capacity-constrained access (2SFCA); Spatial equity index; and Audit-ready dashboards and reports.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -145,6 +146,7 @@ Raw travel time alone does not capture real-world accessibility — a clinic ten
 <svg viewBox="0 0 1000 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-step floating catchment area accessibility computation" style="width:100%;max-width:1000px;display:block;margin:1.5rem auto">
   <title>Two-Step Floating Catchment Area (2SFCA)</title>
   <desc>Step 1: at each supply facility, a provider-to-population ratio Rj equals facility capacity Sj divided by the demand population within the catchment radius. Step 2: at each population location, accessibility Ai is the sum of the ratios Rj of every facility whose catchment reaches it. Higher summed ratios indicate better capacity-adjusted access.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="sfca-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -197,6 +199,61 @@ where $S_j$ is facility capacity, $P_k$ is the demand population at location $k$
 
 The final stage converts capacity-adjusted access into a defensible disparity signal. [Spatial Equity Index Calculation](https://www.spatial-epidemiology.org/healthcare-access-network-analysis-automation/spatial-equity-index-calculation/) combines travel-time deciles, socioeconomic deprivation indices, and demographic vulnerability layers into standardized disparity scores, enforcing consistent aggregation boundaries, applying an explicit spatial-weights matrix, and attaching uncertainty bounds to each index value. The weights construction here mirrors the autocorrelation work in the [Disease Clustering & Spatial Statistical Modeling](https://www.spatial-epidemiology.org/disease-clustering-spatial-statistical-modeling/) section — both depend on the same row-standardized contiguity object — so an equity index and a hotspot surface built for the same region reconcile instead of contradicting each other.
 
+## What Access Metrics Cannot Tell You
+
+Every method in this section converts geography into a number, and each number is honest about a
+different thing. The failure that recurs in agency work is not a miscalculated index — it is a
+correctly calculated index answering a question nobody asked.
+
+<svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four access metrics with the question each one actually answers and the question it is commonly mistaken for" style="width:100%;max-width:720px;display:block;margin:1.75rem auto">
+  <title>The Question Each Access Metric Actually Answers</title>
+  <desc>Four rows pairing a metric with the question it answers and the question it is commonly mistaken for. Drive-time isochrones answer how far someone can travel in a fixed time, and are mistaken for whether they can get an appointment. Facility capacity allocation answers how demand would distribute under an assignment rule, and is mistaken for how demand does distribute. The two-step floating catchment index answers how much supply is available per head within a catchment, and is mistaken for how good the care is. Batch routing answers how long a trip takes on the modelled network, and is mistaken for how long the trip takes for someone without a car.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="360" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Each metric answers one question and gets read as another</text>
+  <text x="300" y="58" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">what it actually answers</text>
+  <text x="550" y="58" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.85">what it is read as</text>
+  <text x="16" y="96" font-size="10" font-weight="700" fill="currentColor">Drive-time isochrones</text>
+  <rect x="190" y="74" width="220" height="38" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.1" opacity="0.5"/>
+  <text x="300" y="98" text-anchor="middle" font-size="9.5" fill="currentColor">how far you can travel in 30 min</text>
+  <rect x="440" y="74" width="220" height="38" rx="5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.5"/>
+  <text x="550" y="98" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.85">whether you can get seen</text>
+  <text x="16" y="146" font-size="10" font-weight="700" fill="currentColor">Capacity allocation</text>
+  <rect x="190" y="124" width="220" height="38" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.1" opacity="0.5"/>
+  <text x="300" y="148" text-anchor="middle" font-size="9.5" fill="currentColor">how demand would distribute</text>
+  <rect x="440" y="124" width="220" height="38" rx="5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.5"/>
+  <text x="550" y="148" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.85">how demand does distribute</text>
+  <text x="16" y="196" font-size="10" font-weight="700" fill="currentColor">2SFCA equity index</text>
+  <rect x="190" y="174" width="220" height="38" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.1" opacity="0.5"/>
+  <text x="300" y="198" text-anchor="middle" font-size="9.5" fill="currentColor">supply per head in a catchment</text>
+  <rect x="440" y="174" width="220" height="38" rx="5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.5"/>
+  <text x="550" y="198" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.85">how good the care is</text>
+  <text x="16" y="246" font-size="10" font-weight="700" fill="currentColor">Batch routing</text>
+  <rect x="190" y="224" width="220" height="38" rx="5" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1.1" opacity="0.5"/>
+  <text x="300" y="248" text-anchor="middle" font-size="9.5" fill="currentColor">trip time on the modelled network</text>
+  <rect x="440" y="224" width="220" height="38" rx="5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.5"/>
+  <text x="550" y="248" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.85">trip time without a car</text>
+  <text x="360" y="284" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">The right column is what a commissioner hears. Write the left column into the metadata.</text>
+</svg>
+
+The gap between the two columns is not a modelling defect that better code would close. Every one of
+these methods models *potential* access — the opportunity the built environment offers — and none of
+them observes *realised* access, which is what a person actually obtained. Appointment availability,
+insurance acceptance, language match, clinic hours, and whether the household owns a car are all
+outside the geometry, and no amount of network refinement brings them in.
+
+Two habits keep the distinction intact once results leave the analyst's hands. First, name the
+metric in the output for what it measures — `potential_access_2sfca_30min_car` rather than
+`access_score` — so the assumption travels with the column. Second, state the modal assumption in
+the same sentence as the headline figure whenever results are summarised: "22% of the county is
+beyond a 30-minute *drive*" is defensible, while "22% of the county cannot reach care" is not, and
+the two sentences are otherwise identical.
+
+The methods that follow are worth the effort precisely because potential access is the part of the
+problem an agency can actually change. Where a clinic sits, how many hours it opens, and which roads
+are maintained are policy levers; whether a given household owns a working car is not. Modelling the
+lever honestly, and labelling it as a lever rather than as an outcome, is what makes the number
+usable in a decision that has to survive review.
+
 ## Threshold Tuning & Validation
 
 A 2SFCA surface is only as trustworthy as its catchment threshold and its denominator. The single largest source of unstable equity scores is an arbitrary $d_0$: a 30-minute threshold and a 60-minute threshold can rank the same county at opposite extremes. Treat $d_0$ as a tuned parameter, not a default — sweep a small set of thresholds, and where rankings flip, report the band rather than a single brittle number. Distance-decay (Gaussian or kernel-weighted enhanced 2SFCA) further removes the cliff edge at the catchment boundary, where a resident one minute beyond $d_0$ otherwise drops from full access to none.
@@ -227,6 +284,20 @@ def threshold_sensitivity(access_by_d0: dict[int, pd.Series]) -> pd.DataFrame:
 Deploying an access pipeline into production demands the same software-engineering discipline as any regulated data system. Routing configurations, catchment thresholds, distance-decay parameters, and aggregation boundaries are version-controlled alongside code; containerized execution guarantees dependency reproducibility; and structured logging captures CRS transformations, snap distances, routing-engine responses, and validation outcomes. Deterministic output is mandatory — identical inputs must yield byte-identical isochrones and metrics across machines, which is why features are sorted by stable ID before serialization.
 
 Prefer GeoParquet for analytical handoff: it preserves column types, the CRS, and the bounding box, and reads column-selectively at scale, which matters when an equity surface carries dozens of vulnerability covariates. Reserve GeoJSON for the web tier, where human-readability and slippy-map ingestion outweigh size, and Cloud-Optimized GeoTIFF (COG) for any rasterized access-density layer that a tiling server streams. Every serialized artifact carries the same ISO 19115 lineage block and the SHA-256 configuration hash recorded at ingestion, closing the audit loop so a funding decision can be traced back to the exact routing run that produced it. Automated validation gates block pipeline progression if CRS mismatches, snap-distance outliers, or capacity-allocation anomalies exceed predefined thresholds, ensuring that an analyst never hands a regulator a surface the pipeline itself would not certify.
+
+### Refreshing an access layer without breaking its history
+
+Access metrics are usually published as a series rather than a one-off, and the most common way a
+series becomes unusable is an unannounced change to one of its inputs. A road network refresh, a new
+facility inventory, or a routing-engine upgrade will each shift every number in the layer, and none
+of them is visible in the output. Treat each of the three as a versioned input with its own vintage
+field, and publish the vintages alongside the metric so a year-over-year change can be attributed to
+the world rather than to the pipeline.
+
+Where a refresh does move the numbers materially, the honest response is to recompute the prior
+period on the new inputs and publish both series for one cycle. That is more work than overwriting
+the history, and it is the only way a commissioner can tell whether a service area improved or
+merely got re-measured.
 
 ## Production Implementation Checklist
 

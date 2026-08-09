@@ -47,6 +47,7 @@ The single most consequential prerequisite is matching the likelihood `ModelType
 <svg viewBox="0 0 760 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Matrix mapping SaTScan ModelType values to the input files each requires" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>ModelType to Input File Alignment Matrix</title>
   <desc>A grid showing which input files each SaTScan likelihood model requires. Poisson (ModelType=1) requires a case file, population file, and coordinates. Bernoulli (ModelType=2) requires a case file with controls and coordinates but no population file. Space-time permutation (ModelType=3) requires a case file with dates and coordinates but no population file. Mismatching a model to the wrong file set causes silent likelihood failures.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <!-- column headers -->
   <text x="232" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Case file</text>
   <text x="232" y="45" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.65">.cas</text>
@@ -97,6 +98,7 @@ The pipeline below validates the input schemas, asserts that the chosen `ModelTy
 <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flow diagram of the deterministic SaTScan parameter-file pipeline from input validation to engine execution" style="width:100%;max-width:760px;display:block;margin:1.5rem auto">
   <title>Deterministic Retrospective Scan Pipeline</title>
   <desc>A left-to-right pipeline. Validated case, population, and coordinate files feed a schema-validation step. A ModelType-versus-population-file alignment gate then either raises an error before any engine call when the pairing is inconsistent, or passes to writing a fully specified deterministic .prm file with a fixed random seed. The .prm and every input are SHA-256 hashed into an audit log, and finally the SaTScan CLI executes with the .prm as its single argument.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="satFlowArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
@@ -271,6 +273,35 @@ for spatial_pct in (0.25, 0.30, 0.35, 0.40, 0.50):
 ```
 
 Logging every relaxation step is what separates a defensible sensitivity analysis from p-hacking: the audit trail shows the ceiling was widened deliberately, in fixed increments, not cherry-picked.
+
+Of the parameters in the configuration file, the maximum spatial cluster size does the most to
+determine what the scan will find, and its default is not a neutral choice:
+
+<svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The same case points scanned at three maximum cluster sizes, producing a tight cluster, a plausible cluster, and one covering most of the study area" style="width:100%;max-width:720px;display:block;margin:1.75rem auto">
+  <title>Maximum Cluster Size Decides What the Scan Can Find</title>
+  <desc>Three panels of the same scattered case points. At a maximum cluster size of ten percent of the population at risk, the most likely cluster is a small circle enclosing six tracts with a relative risk of 3.1. At twenty-five percent, the circle grows to enclose nineteen tracts with a relative risk of 1.9. At fifty percent, the circle covers most of the study area, enclosing forty-four tracts with a relative risk of 1.3 — a cluster so large it no longer localises anything.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
+  <text x="360" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">One dataset scanned at three maximum cluster sizes</text>
+  <text x="120" y="66" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">max 10% at risk</text>
+  <text x="360" y="66" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">max 25% at risk</text>
+  <text x="600" y="66" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">max 50% at risk</text>
+  <rect x="30" y="76" width="180" height="150" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4"/>
+  <rect x="270" y="76" width="180" height="150" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4"/>
+  <rect x="510" y="76" width="180" height="150" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4"/>
+  <circle cx="132" cy="139" r="28" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" opacity="0.8"/>
+  <circle cx="372" cy="139" r="52" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" opacity="0.8"/>
+  <circle cx="612" cy="139" r="76" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" opacity="0.8"/>
+  <circle cx="60" cy="98" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="96" cy="118" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="124" cy="126" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="140" cy="140" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="128" cy="152" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="146" cy="128" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="118" cy="146" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="168" cy="106" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="186" cy="164" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="72" cy="182" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="104" cy="200" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="160" cy="196" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="192" cy="130" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="52" cy="146" r="2.6" fill="currentColor" opacity="0.75"/>
+  <circle cx="300" cy="98" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="336" cy="118" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="364" cy="126" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="380" cy="140" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="368" cy="152" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="386" cy="128" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="358" cy="146" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="408" cy="106" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="426" cy="164" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="312" cy="182" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="344" cy="200" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="400" cy="196" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="432" cy="130" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="292" cy="146" r="2.6" fill="currentColor" opacity="0.75"/>
+  <circle cx="540" cy="98" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="576" cy="118" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="604" cy="126" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="620" cy="140" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="608" cy="152" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="626" cy="128" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="598" cy="146" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="648" cy="106" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="666" cy="164" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="552" cy="182" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="584" cy="200" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="640" cy="196" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="672" cy="130" r="2.6" fill="currentColor" opacity="0.75"/><circle cx="532" cy="146" r="2.6" fill="currentColor" opacity="0.75"/>
+  <text x="120" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">6 tracts &#183; RR 3.1</text>
+  <text x="360" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">19 tracts &#183; RR 1.9</text>
+  <text x="600" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">44 tracts &#183; RR 1.3</text>
+  <text x="120" y="264" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">actionable</text>
+  <text x="360" y="264" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">plausible</text>
+  <text x="600" y="264" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">localises nothing</text>
+  <text x="360" y="288" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.72">Set the maximum from the plausible extent of the exposure, and write down why &#8212; before the scan runs</text>
+</svg>
 
 ## Compliance Notes
 

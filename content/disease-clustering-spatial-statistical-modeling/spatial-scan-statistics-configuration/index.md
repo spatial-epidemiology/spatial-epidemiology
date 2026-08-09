@@ -8,6 +8,7 @@ This guide is part of [Disease Clustering & Spatial Statistical Modeling](https:
 <svg viewBox="0 0 780 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five-stage spatial scan statistics configuration pipeline" style="width:100%;max-width:780px;display:block;margin:1.5rem auto">
   <title>Spatial Scan Statistics Configuration Pipeline</title>
   <desc>Five stages connected left to right: Prepare data and validate CRS, Isolate configuration parameters (model, window, baseline), Run the scan (SaTScan likelihood ratio), Apply Monte Carlo significance and Gumbel correction, and Export validated clusters with an audit log.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.55"/>
@@ -72,6 +73,7 @@ The scan operates by centering candidate circular (or elliptical) windows on eve
 <svg viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How the spatial scan window grows around a candidate location and selects the most likely cluster by likelihood ratio" style="width:100%;max-width:780px;display:block;margin:1.5rem auto">
   <title>Scanning Window Mechanism and Likelihood Ratio Selection</title>
   <desc>A map of case and control points overlaid with three concentric candidate circular windows of increasing radius centered on one location. A small window captures few cases, a mid-sized window captures a dense excess of cases and yields the maximum likelihood ratio (the most likely cluster), and an oversized window dilutes the signal by absorbing background. A side panel shows the likelihood ratio peaking at the mid radius and the MaxSpatialSize ceiling cutting off larger windows.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <defs>
     <marker id="scan-arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
       <path d="M0,0 L0,7 L9,3.5 z" fill="currentColor" opacity="0.6"/>
@@ -303,6 +305,7 @@ Every run must be reproducible by a reviewer who holds only the inputs and the r
 <svg viewBox="0 0 780 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Annotated scan output record schema grouped into statistical, provenance, and privacy field blocks" style="width:100%;max-width:780px;display:block;margin:1.5rem auto">
   <title>Auditable Scan Output Record Schema</title>
   <desc>A serialized scan result record split into three field groups. The statistical block holds most_likely_cluster geometry, secondary_clusters, observed and expected counts, log-likelihood ratio, relative_risk, p_value, and temporal_window. The provenance block holds crs, model_type, max_spatial_size, mc_reps, seed, config_sha256, satscan_version, and lib_versions. The privacy block holds the disclosure_threshold applied at ingestion. Together the three blocks make every reported cluster reproducible by a reviewer holding only the inputs and this record.</desc>
+  <rect class="svg-bg" x="0" y="0" width="100%" height="100%" style="fill:var(--surface)"/>
   <!-- header -->
   <rect x="248" y="8" width="284" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.6"/>
   <text x="390" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">scan_result record (GeoJSON / GeoParquet)</text>
