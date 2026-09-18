@@ -876,22 +876,34 @@ main table th, main table td { font-variant-numeric: tabular-nums; }
 .footer-inner {
   max-width: var(--w-wide);
   margin-inline: auto;
-  padding: 2.5rem var(--gutter);
+  padding: 1.25rem var(--gutter);
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem 4rem;
+  gap: 1rem 2.5rem;
+  align-items: center;
   justify-content: space-between;
 }
-.footer-brand { display: flex; gap: 1rem; align-items: center; max-width: 420px; }
-.footer-logo { border-radius: 10px; }
-.footer-name { margin: 0; font-weight: 800; color: var(--footer-strong); font-size: 1.1rem; }
-.footer-desc { margin: 0.25rem 0 0; font-size: 0.9rem; color: var(--footer-muted); }
-.footer-heading { margin: 0 0 0.75rem; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--footer-heading); font-weight: 700; }
-.footer-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.footer-brand { display: flex; gap: 0.7rem; align-items: center; max-width: 360px; }
+.footer-logo { border-radius: 7px; }
+.footer-name { margin: 0; font-weight: 800; color: var(--footer-strong); font-size: 0.95rem; }
+.footer-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
+.footer-nav li { font-size: 0.88rem; }
 .footer-nav a { color: var(--footer-text); font-weight: 600; transition: color 0.18s ease; }
 .footer-nav a:hover { color: var(--footer-strong); text-decoration: underline; }
-.footer-bottom { border-top: 1px solid var(--footer-rule); }
-.footer-bottom p { max-width: var(--w-wide); margin: 0 auto; padding: 1rem var(--gutter); font-size: 0.82rem; color: var(--footer-muted); }
+.footer-bottom {
+  border-top: 1px solid var(--footer-rule);
+  max-width: var(--w-wide);
+  margin-inline: auto;
+  padding: 0.6rem var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--footer-muted);
+}
+.footer-bottom p { margin: 0; }
 
 /* ---------------- Responsive ---------------- */
 @media (max-width: 980px) {

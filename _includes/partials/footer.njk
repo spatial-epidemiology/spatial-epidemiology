@@ -3,15 +3,11 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <img class="footer-logo" src="/assets/logo.svg" width="36" height="36" alt="" />
-      <div>
-        <p class="footer-name">{{ site.shortName }}</p>
-        <p class="footer-desc">{{ site.tagline }}</p>
-      </div>
+      <img class="footer-logo" src="/assets/logo.svg" width="28" height="28" alt="" />
+      <p class="footer-name">{{ site.shortName }}</p>
     </div>
 
     <nav class="footer-nav" aria-label="Sections">
-      <p class="footer-heading">Explore</p>
       <ul>
         <li><a href="{{ '/' | absUrl }}">Home</a></li>
         {% for s in sections %}
@@ -19,20 +15,6 @@
         {% endfor %}
       </ul>
     </nav>
-
-    {% for s in sections %}
-    {% set topics = collections.contentPages | childrenOf(s.url) %}
-    {% if topics | length %}
-    <nav class="footer-nav" aria-label="{{ site.navLabels[s.fileSlug] or s.data.title }} topics">
-      <p class="footer-heading">{{ site.navLabels[s.fileSlug] or s.data.title }}</p>
-      <ul>
-        {% for t in topics %}
-        <li><a href="{{ t.url | absUrl }}">{{ t.data.breadcrumb or t.data.title }}</a></li>
-        {% endfor %}
-      </ul>
-    </nav>
-    {% endif %}
-    {% endfor %}
   </div>
 
   <div class="footer-bottom">
