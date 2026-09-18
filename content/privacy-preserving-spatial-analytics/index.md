@@ -238,6 +238,8 @@ between releases of the same series as a new product rather than a continuation:
 publishes by tract for three years and by ZIP thereafter has released two different aggregations of
 the same people, which is exactly the situation the intersection above depends on.
 
+The table-level and point-level protections above each defend one product. Real disclosure risk usually comes from combinations of products, and [Disclosure Review & Release Governance](https://www.spatial-epidemiology.org/privacy-preserving-spatial-analytics/disclosure-review-and-release-governance/) covers the process around them: a register of every release, automated checks for recoverable counts across overlapping tables, a review board that works from a common checklist, and residual risk statements with named owners that are kept current as releases accumulate.
+
 ## Upstream and Downstream Connections
 
 Disclosure control does not begin at masking and it does not end at a file. **Upstream**, the raw geocodes arrive from an ingestion layer whose de-identification rules are already defined by the governing compliance policy — HIPAA Safe Harbor's prohibition on retaining fine geography for small populations, GDPR's data-minimization mandate to discard precise coordinates once an aggregate is assigned. Those rules set the policy this section enforces; the routing gate above is where they become executable assertions rather than documentation. If ingestion already coarsened geography to Safe Harbor limits, the disclosure budget you have left to spend is smaller, and the method choice must account for it.

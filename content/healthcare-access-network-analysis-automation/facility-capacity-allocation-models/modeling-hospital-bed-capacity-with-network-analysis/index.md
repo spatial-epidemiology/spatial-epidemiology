@@ -86,8 +86,8 @@ with the network that reaches it, and the two can disagree badly:
   <text x="350" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">180 licensed beds is not a capacity figure until the network says who can reach them</text>
   <path d="M170,150 m-100,0 a100,72 0 1,0 200,0 a100,72 0 1,0 -200,0" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.7" opacity="0.75"/>
   <path d="M530,150 m-52,0 a52,44 0 1,0 104,0 a52,44 0 1,0 -104,0" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.7" opacity="0.75"/>
-  <path d="M40,150 L300,150 M170,78 L170,222 M92,98 L248,202" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
-  <path d="M478,150 L582,150" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
+  <path fill="none" d="M40,150 L300,150 M170,78 L170,222 M92,98 L248,202" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
+  <path fill="none" d="M478,150 L582,150" stroke="currentColor" stroke-width="1.3" opacity="0.4"/>
   <rect x="158" y="140" width="24" height="20" rx="3" fill="currentColor" opacity="0.9"/>
   <rect x="518" y="140" width="24" height="20" rx="3" fill="currentColor" opacity="0.9"/>
   <text x="170" y="60" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Regional General</text>

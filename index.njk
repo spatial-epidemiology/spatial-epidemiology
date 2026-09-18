@@ -18,8 +18,8 @@ layout: layouts/base.njk
 
     <div class="hero-copy">
       <p>{{ site.description }} Built for public health analysts, epidemiologists, Python GIS developers, and government technology teams who need analytics that are reproducible, auditable, and defensible.</p>
-      <p>Every guide here treats geospatial work as an engineering discipline: deterministic data pipelines, explicit coordinate reference systems, privacy-preserving aggregation, and compliance-by-design. The catalogue now runs from address geocoding quality and areal interpolation, through disease clustering, space-time surveillance, Bayesian rate smoothing and spatial regression, to healthcare access — by car and by public transit — and privacy-preserving release under geomasking, spatial k-anonymity, dasymetric suppression and differential privacy.</p>
-      <p>Twenty-four topic areas and fifty-eight hands-on guides, each pairing the underlying theory with copy-ready, validated Python and the audit record a public health release has to survive. Start with data standards and spatial weights, move into cluster detection and prospective scanning, automate access and equity analysis, or harden case-level data before it leaves the building.</p>
+      <p>Every guide here treats geospatial work as an engineering discipline: deterministic data pipelines, explicit coordinate reference systems, privacy-preserving aggregation, and compliance-by-design. The catalogue now runs from small-area denominators, geocoding quality and areal interpolation, through disease clustering, relative risk surfaces, detection power and spatial regression, to environmental exposure modeling, healthcare access and catchments, automated surveillance pipelines, and privacy-preserving release backed by formal disclosure review.</p>
+      <p>Six tracks, forty topic areas and a hundred and forty hands-on guides, each pairing the underlying theory with copy-ready, validated Python and the audit record a public health release has to survive. Start with data standards and denominators, move into cluster detection and exposure surfaces, automate access analysis and the surveillance pipeline itself, or harden case-level data before it leaves the building.</p>
     </div>
 
     <div class="hero-cta" role="list">
@@ -40,7 +40,7 @@ layout: layouts/base.njk
 <section class="sections" aria-labelledby="explore-heading">
   <div class="section-wrap">
     <h2 id="explore-heading" class="block-heading">Explore the field guides</h2>
-    <p class="block-intro">Four connected tracks, twenty-four topic areas: from data standards, geocoding quality and areal interpolation, through clustering, space-time surveillance and Bayesian disease mapping, to healthcare access by car and transit, and privacy-preserving data release.</p>
+    <p class="block-intro">Six connected tracks, forty topic areas: from data standards and population denominators, through clustering, relative risk surfaces and detection benchmarking, to environmental exposure modeling, healthcare access and catchments, pipeline automation and data quality, and privacy-preserving data release.</p>
 
     <div class="card-grid">
       {% for s in sections %}
@@ -66,8 +66,8 @@ layout: layouts/base.njk
 
 <section class="featured" aria-labelledby="new-heading">
   <div class="section-wrap">
-    <h2 id="new-heading" class="block-heading">New topic areas</h2>
-    <p class="block-intro">Five areas added in the latest expansion, each with its own set of in-depth guides.</p>
+    <h2 id="new-heading" class="block-heading">New in this release</h2>
+    <p class="block-intro">Two new tracks and six new topic areas from the latest expansion, each with its own set of in-depth guides.</p>
 
     <ul class="featured-grid">
       {% for u in site.newThisRelease %}
@@ -91,7 +91,7 @@ layout: layouts/base.njk
 <section class="featured" aria-labelledby="featured-heading">
   <div class="section-wrap">
     <h2 id="featured-heading" class="block-heading">Start here: hands-on deep dives</h2>
-    <p class="block-intro">Twelve copy-ready, validated walkthroughs — the fastest way into each pipeline stage. Every section page lists its full set.</p>
+    <p class="block-intro">Eighteen copy-ready, validated walkthroughs — the fastest way into each pipeline stage. Every section page lists its full set.</p>
 
     <ul class="featured-grid">
       {% for u in startHere %}

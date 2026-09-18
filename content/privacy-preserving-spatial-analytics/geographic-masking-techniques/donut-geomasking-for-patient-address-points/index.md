@@ -217,9 +217,9 @@ private and impossible:
   <circle cx="246" cy="118" r="4.5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.9"/>
   <circle cx="300" cy="196" r="4.5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.9"/>
   <circle cx="424" cy="204" r="4.5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.9"/>
-  <path d="M170,176 L242,122" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-dasharray="3 2"/>
-  <path d="M386,126 L302,192" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-dasharray="3 2"/>
-  <path d="M528,150 L428,200" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-dasharray="3 2"/>
+  <path fill="none" d="M170,176 L242,122" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-dasharray="3 2"/>
+  <path fill="none" d="M386,126 L302,192" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-dasharray="3 2"/>
+  <path fill="none" d="M528,150 L428,200" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-dasharray="3 2"/>
   <text x="540" y="126" font-size="9" font-weight="700" fill="currentColor">outside the county</text>
   <text x="540" y="140" font-size="8.5" fill="currentColor" opacity="0.75">wrong denominator too</text>
   <circle cx="510" cy="212" r="4.5" fill="currentColor" opacity="0.95"/>

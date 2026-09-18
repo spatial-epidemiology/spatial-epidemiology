@@ -16,17 +16,22 @@ export default {
     "spatial-epidemiology-fundamentals-data-standards": "Fundamentals",
     "disease-clustering-spatial-statistical-modeling": "Disease Clustering",
     "healthcare-access-network-analysis-automation": "Healthcare Access",
-    "privacy-preserving-spatial-analytics": "Privacy Analytics"
+    "environmental-exposure-and-risk-surface-modeling": "Exposure Modeling",
+    "privacy-preserving-spatial-analytics": "Privacy Analytics",
+    "surveillance-pipeline-automation-and-data-quality": "Pipeline Automation"
   },
 
-  // Topic areas added in the maturity release, surfaced on the homepage so new
-  // work is reachable in one click rather than only through a section page.
+  // Sections and topic areas added in the authority release, surfaced on the
+  // homepage so new work is reachable in one click rather than only through a
+  // section page.
   newThisRelease: [
-    "/spatial-epidemiology-fundamentals-data-standards/geocoding-quality-and-address-standardization/",
-    "/spatial-epidemiology-fundamentals-data-standards/areal-interpolation-and-boundary-harmonization/",
-    "/disease-clustering-spatial-statistical-modeling/space-time-cluster-detection/",
-    "/disease-clustering-spatial-statistical-modeling/bayesian-disease-mapping-and-rate-smoothing/",
-    "/healthcare-access-network-analysis-automation/public-transit-accessibility-modeling/"
+    "/environmental-exposure-and-risk-surface-modeling/",
+    "/surveillance-pipeline-automation-and-data-quality/",
+    "/spatial-epidemiology-fundamentals-data-standards/small-area-population-denominators/",
+    "/disease-clustering-spatial-statistical-modeling/kernel-density-and-relative-risk-surfaces/",
+    "/disease-clustering-spatial-statistical-modeling/cluster-detection-power-and-benchmarking/",
+    "/healthcare-access-network-analysis-automation/catchment-and-service-area-delineation/",
+    "/privacy-preserving-spatial-analytics/disclosure-review-and-release-governance/"
   ],
 
   // A curated entry set. The full catalogue is reachable from each section page;
@@ -43,6 +48,12 @@ export default {
     "/healthcare-access-network-analysis-automation/spatial-equity-index-calculation/calculating-the-two-step-floating-catchment-area-index/",
     "/healthcare-access-network-analysis-automation/public-transit-accessibility-modeling/building-gtfs-travel-time-matrices-for-clinic-access/",
     "/privacy-preserving-spatial-analytics/geographic-masking-techniques/donut-geomasking-for-patient-address-points/",
-    "/privacy-preserving-spatial-analytics/differential-privacy-for-spatial-aggregates/adding-laplace-noise-to-census-tract-case-counts/"
+    "/privacy-preserving-spatial-analytics/differential-privacy-for-spatial-aggregates/adding-laplace-noise-to-census-tract-case-counts/",
+    "/spatial-epidemiology-fundamentals-data-standards/small-area-population-denominators/handling-acs-margins-of-error-in-small-area-rates/",
+    "/disease-clustering-spatial-statistical-modeling/kernel-density-and-relative-risk-surfaces/estimating-a-spatial-relative-risk-surface/",
+    "/environmental-exposure-and-risk-surface-modeling/land-use-regression-models/building-buffer-predictors-for-land-use-regression/",
+    "/healthcare-access-network-analysis-automation/catchment-and-service-area-delineation/delineating-hospital-service-areas-from-discharge-flows/",
+    "/surveillance-pipeline-automation-and-data-quality/orchestrating-spatial-surveillance-pipelines/making-a-spatial-pipeline-idempotent-and-restartable/",
+    "/privacy-preserving-spatial-analytics/disclosure-review-and-release-governance/detecting-differencing-attacks-across-published-tables/"
   ]
 };

@@ -8,7 +8,9 @@ const SECTION_ORDER = [
   "spatial-epidemiology-fundamentals-data-standards",
   "disease-clustering-spatial-statistical-modeling",
   "healthcare-access-network-analysis-automation",
-  "privacy-preserving-spatial-analytics"
+  "environmental-exposure-and-risk-surface-modeling",
+  "privacy-preserving-spatial-analytics",
+  "surveillance-pipeline-automation-and-data-quality"
 ];
 
 const segs = (url) => url.split("/").filter(Boolean);

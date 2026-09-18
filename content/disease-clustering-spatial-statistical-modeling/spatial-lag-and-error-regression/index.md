@@ -237,10 +237,10 @@ physically moving between places, and the two claims are incompatible:
   <text x="180" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">y&#8322;</text>
   <rect x="240" y="120" width="72" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
   <text x="276" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">y&#8323;</text>
-  <path d="M120,134 L142,134" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
-  <path d="M144,158 L122,158" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
-  <path d="M216,134 L238,134" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
-  <path d="M240,158 L218,158" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
+  <path fill="none" d="M120,134 L142,134" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
+  <path fill="none" d="M144,158 L122,158" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
+  <path fill="none" d="M216,134 L238,134" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
+  <path fill="none" d="M240,158 L218,158" stroke="currentColor" stroke-width="1.6" opacity="0.7" marker-end="url(#sl-arr)"/>
   <text x="180" y="200" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.8">y = &#961;Wy + X&#946; + &#949;</text>
   <text x="180" y="222" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">transmissible spread, shared clinics,</text>
   <text x="180" y="236" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">commuting, referral networks</text>

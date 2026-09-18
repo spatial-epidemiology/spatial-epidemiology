@@ -98,7 +98,7 @@ A drive-time isochrone is the set of all locations reachable from (or to) a faci
   <path d="M550,98 C500,104 470,128 462,168 C456,206 470,250 506,280 C548,310 600,300 614,258 C604,250 600,236 606,224 C612,214 612,206 606,200 C616,182 614,150 596,128 C582,110 568,100 550,98 Z" fill="currentColor" opacity="0.10"/>
   <path d="M550,98 C500,104 470,128 462,168 C456,206 470,250 506,280 C548,310 600,300 614,258 C604,250 600,236 606,224 C612,214 612,206 606,200 C616,182 614,150 596,128 C582,110 568,100 550,98 Z" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.75"/>
   <!-- road hints -->
-  <path d="M550,200 L500,150 M550,200 L500,256 M550,200 L600,170" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+  <path fill="none" d="M550,200 L500,150 M550,200 L500,256 M550,200 L600,170" stroke="currentColor" stroke-width="1" opacity="0.3"/>
   <!-- clinic -->
   <circle cx="550" cy="200" r="6" fill="currentColor"/>
   <text x="550" y="224" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">clinic</text>
@@ -141,7 +141,7 @@ Three assumptions must hold for the output to be defensible in a public health c
   <text x="470" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Routing requirement</text>
   <text x="470" y="47" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">define the access question</text>
   <!-- Q1 mode -->
-  <path d="M470,54 L470,78" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr2)"/>
+  <path fill="none" d="M470,54 L470,78" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr2)"/>
   <polygon points="470,82 596,116 470,150 344,116" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.5"/>
   <text x="470" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Travel mode?</text>
   <text x="470" y="127" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.7">vehicle vs. walk</text>
@@ -153,7 +153,7 @@ Three assumptions must hold for the output to be defensible in a public health c
   <text x="150" y="194" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">Dijkstra, no turn penalty</text>
   <text x="150" y="208" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">→ walk-isochrone guide</text>
   <!-- Q2 cardinality -->
-  <path d="M470,150 L470,176" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr2)"/>
+  <path fill="none" d="M470,150 L470,176" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr2)"/>
   <text x="540" y="168" text-anchor="middle" font-size="9" font-weight="600" fill="currentColor" opacity="0.75">vehicle</text>
   <polygon points="470,180 596,214 470,248 344,214" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.5"/>
   <text x="470" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">&gt; 100k cells?</text>
@@ -166,7 +166,7 @@ Three assumptions must hold for the output to be defensible in a public health c
   <text x="790" y="294" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">OSRM / Valhalla matrix</text>
   <text x="790" y="308" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">NetworkX is memory-bound</text>
   <!-- Q3 congestion -->
-  <path d="M470,248 L470,274" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr2)"/>
+  <path fill="none" d="M470,248 L470,274" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr2)"/>
   <text x="510" y="266" text-anchor="middle" font-size="9" font-weight="600" fill="currentColor" opacity="0.75">no</text>
   <polygon points="470,278 596,312 470,346 344,312" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.5"/>
   <text x="470" y="308" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Peak-hour</text>
@@ -179,7 +179,7 @@ Three assumptions must hold for the output to be defensible in a public health c
   <text x="150" y="392" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">time-dependent Dijkstra /</text>
   <text x="150" y="406" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.72">contraction hierarchies</text>
   <!-- Q4 facility count -->
-  <path d="M470,346 L470,372" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr2)"/>
+  <path fill="none" d="M470,346 L470,372" stroke="currentColor" stroke-width="1.4" opacity="0.5" marker-end="url(#arr2)"/>
   <text x="505" y="364" text-anchor="middle" font-size="9" font-weight="600" fill="currentColor" opacity="0.75">no</text>
   <polygon points="470,376 596,410 470,444 344,410" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.5"/>
   <text x="470" y="406" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Facility count?</text>

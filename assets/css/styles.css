@@ -756,6 +756,8 @@ a { color: var(--primary); text-decoration: none; }
 .table-scroll tbody tr:nth-child(even) { background: var(--row-alt); }
 .table-scroll tbody tr:hover { background: var(--accent-soft); }
 .table-scroll td:first-child, .table-scroll th:first-child { padding-left: 1.1rem; }
+/* Tabular figures so numeric columns align; applies to every content table. */
+main table th, main table td { font-variant-numeric: tabular-nums; }
 
 /* ---------------- Task list checkboxes ---------------- */
 .article ul.contains-task-list { list-style: none; padding-left: 0.2rem; }
